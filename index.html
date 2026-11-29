@@ -832,6 +832,7 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
     <a class="gold" href="#make">🎨 Design yours</a>
     <a href="keepsakes/">✨ Keychains &amp; charms</a>
     <a href="design.html" id="studioNav2" hidden>🔤 Name tiles</a>
+    <a href="forge.html" id="forgeNav" hidden>✨ Create</a>
     <a href="#custom">Custom &amp; bulk orders</a>
     <a href="#bulk" data-bulk>Bulk &amp; team orders</a>
     <a href="#how">How it's made</a>
@@ -1243,7 +1244,7 @@ function applySite() {
   if (S.email) social.push(`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`);
   if (S.phone) social.push(`<a href="tel:${esc(S.phone.replace(/[^\d+]/g, ""))}">${esc(S.phone)}</a>`);
   $("social").innerHTML = social.join("");
-  $("studioNav2").hidden = $("studioBtn").hidden = !S.studioOn; if ($("makeTiles")) $("makeTiles").hidden = !S.studioOn;
+  $("studioNav2").hidden = $("studioBtn").hidden = !S.studioOn; if ($("forgeNav")) $("forgeNav").hidden = !S.forgeOn; if ($("makeTiles")) $("makeTiles").hidden = !S.studioOn;
   $("vacation").hidden = !vacationOn();
   if (vacationOn()) $("vacText").textContent = vacationText();
   { const x = S.sale, live = !!(x && x.on && (x.all ? salePct({ id: "" }) : (x.ids || []).some((i) => salePct({ id: i }))));

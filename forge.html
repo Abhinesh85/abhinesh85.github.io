@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mrnnrmyvjkyjcjnfomna.supabase.co; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create · PrAjo Custom Studio</title>
+<meta name="description" content="Make your own letter posters, stickers and photo effects with PrAjo designs.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1220">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="fonts/google-design.css">
+<link rel="stylesheet" href="fonts/google-main.css">
+<style>
+:root { color-scheme: dark; --ink:#0a1220; --line:rgba(217,171,79,.22); --gold:#d9ab4f; --gold-2:#f3d48a; --cream:#f5ecdc; --muted:#a3adbf; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ink); color: var(--cream); font: 15px/1.5 "Manrope", system-ui, sans-serif; display: flex; flex-direction: column; }
+header.top { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: rgba(10,18,32,.9); flex: none; }
+header.top a { color: var(--cream); text-decoration: none; }
+header.top .brand { font-family: "Cinzel", Georgia, serif; letter-spacing: .06em; font-size: 15px; }
+header.top .sp { flex: 1; }
+.owner { background: #3b2a06; color: var(--gold-2); border: 1px solid var(--gold); border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+#app { flex: 1; min-height: 0; --gf-bg:#0a1220; --gf-panel:#13213a; --gf-panel2:#182a47; --gf-line:rgba(217,171,79,.22); --gf-accent:#d9ab4f; --gf-accent-ink:#1b1405; }
+#closed { max-width: 560px; margin: 12vh auto; padding: 0 20px; text-align: center; }
+#closed h1 { font-family: "Fraunces", Georgia, serif; font-weight: 600; color: var(--gold-2); }
+#closed p { color: var(--muted); }
+#closed .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 999px; background: var(--gold); color: #1b1405; text-decoration: none; font-weight: 700; }
+#closed small { display: block; margin-top: 28px; color: #6f7a8f; }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">PRAJO CUSTOM STUDIO</a><span class="sp"></span><span class="owner" id="ownerTag" hidden>Owner preview · customers can't see this until you switch it on</span><a href="index.html">← Back to the shop</a></header>
+<main id="closed" hidden>
+  <h1>Our creative studio is coming soon</h1>
+  <p>We're putting the finishing touches on a new place to make your own letter posters, stickers and photo effects. Check back soon!</p>
+  <a class="btn" href="index.html">Browse the shop</a>
+  <small>Shop owner? Sign in on the admin page, then reload this page.</small>
+</main>
+<div id="app" hidden></div>
+<script>
+(function () {
+"use strict";
+const SB = { url: "https://mrnnrmyvjkyjcjnfomna.supabase.co", key: "sb_publishable_yRYTwn_RktQUGMaqwiQVAA_Gb1ei78b" };
+const $ = (id) => document.getElementById(id);
+// Customers see this page only when the owner turns it on (admin ⚙ menu → "Creative studio on the store").
+// The signed-in owner can always open it, so you can use it and test it while it's still switched off.
+async function isOwner() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i); if (!/^sb-.*-auth-token$/.test(k)) continue;
+      const t = JSON.parse(localStorage.getItem(k) || "null"), tok = t && (t.access_token || (t.currentSession && t.currentSession.access_token)); if (!tok) continue;
+      const r = await fetch(SB.url + "/rest/v1/rpc/is_shop_owner", { method: "POST", headers: { apikey: SB.key, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: "{}" });
+      if (r.ok && (await r.json()) === true) return true;
+    }
+  } catch (e) { /* not the owner */ }
+  return false;
+}
+async function siteOn() {
+  let on = false; try { on = !!JSON.parse(localStorage.getItem("prajo:site") || "{}").forgeOn; } catch (e) { /* no cache */ }
+  try { const r = await fetch(SB.url + "/rest/v1/site_settings?id=eq.1&select=data", { headers: { apikey: SB.key, Authorization: "Bearer " + SB.key } }); if (r.ok) { const rows = await r.json(); on = !!(rows[0] && rows[0].data && rows[0].data.forgeOn); } } catch (e) { /* use the cached value */ }
+  return on;
+}
+function start(owner) {
+  $("ownerTag").hidden = !owner; $("app").hidden = false;
+  const s = document.createElement("script"); s.src = "forge/graphicforge.js";
+  s.onload = () => GraphicForge.mount($("app"), {
+    title: "PrAjo Create", loadFonts: false, poolBase: "designs/", mode: "poster", storageKey: "prajo.forge",
+    fontFamilies: ["Bebas Neue", "Cinzel", "Fraunces", "Manrope", "Fredoka", "Lilita One", "Archivo Black", "Rubik Mono One", "Zilla Slab", "Playfair Display", "Dancing Script", "Great Vibes", "Pacifico", "Lobster", "Satisfy", "Caveat", "Permanent Marker"]
+  });
+  document.body.append(s);
+}
+(async () => {
+  const [on, owner] = await Promise.all([siteOn(), isOwner()]);
+  if (on || owner) start(owner && !on); else $("closed").hidden = false;
+})();
+})();
+</script>
+</body>
+</html>

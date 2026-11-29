@@ -528,6 +528,9 @@ body.withshell main.wrap { max-width: 1480px; }
         <div class="swrow" id="studioRow"><div class="swtxt"><b>🔤 Design studio on the store</b><small id="studioState">Checking…</small></div>
           <button type="button" class="tg" role="switch" aria-checked="false" id="studioToggle" aria-label="Design studio on the store"><i></i><span class="on">ON</span><span class="off">OFF</span></button>
           <div class="swask" id="studioAsk" hidden><span id="studioAskT"></span><button type="button" class="btn gold" id="studioYes">Confirm</button><button type="button" class="btn line" id="studioNo">Cancel</button></div></div>
+        <div class="swrow" id="forgeRow"><div class="swtxt"><b>✨ Creative studio on the store</b><small id="forgeState">Checking…</small></div>
+          <button type="button" class="tg" role="switch" aria-checked="false" id="forgeToggle" aria-label="Creative studio on the store"><i></i><span class="on">ON</span><span class="off">OFF</span></button>
+          <div class="swask" id="forgeAsk" hidden><span id="forgeAskT"></span><button type="button" class="btn gold" id="forgeYes">Confirm</button><button type="button" class="btn line" id="forgeNo">Cancel</button></div></div>
         <button type="button" role="menuitem" id="inBtn">📥 Inbox<small id="inState">Read and reply to mail sent to hello@, orders@ and more</small></button>
         <button type="button" role="menuitem" id="anBtn">📊 Reports<small>Visitors by day, week, month; top products</small></button>
         <button type="button" role="menuitem" id="caBtn">🛒 Carts &amp; discounts<small>What people are holding, send them an offer</small></button>
@@ -1031,7 +1034,7 @@ async function boot() {
   $("appView").hidden = false; $("newBtn").hidden = false; $("menuWrap").hidden = false;
   let resetting = false; try { resetting = sessionStorage.getItem("prajo:setpw") === "1"; } catch {}
   if (resetting) openPw(true);
-  await Promise.all([loadRows(), loadPrices(), paintVac(), paintStudio(), paintCharms(), dsCount()]);
+  await Promise.all([loadRows(), loadPrices(), paintVac(), paintStudio(), paintForge(), paintCharms(), dsCount()]);
   deepLink();
 }
 /* ---------- vacation mode: one tap from the menu (full text in Site settings) ---------- */
@@ -1064,6 +1067,10 @@ const paintStudio = bindSwitch("studioOn", { row: "studioRow", btn: "studioToggl
   onState: "ON: customers can design name tiles", offState: "Off: hidden from the store",
   askOn: "Show the Design studio to customers?", askOff: "Hide the Design studio from the store?",
   doneOn: "Design studio is ON. Customers can see it", doneOff: "Design studio is OFF. Hidden from the store" });
+const paintForge = bindSwitch("forgeOn", { row: "forgeRow", btn: "forgeToggle", state: "forgeState", ask: "forgeAsk", yes: "forgeYes", no: "forgeNo" }, {
+  onState: "ON: customers can use the Creative studio (forge.html)", offState: "Off: only you can open it (forge.html) while you test",
+  askOn: "Open the Creative studio to customers?", askOff: "Hide the Creative studio from customers? You can still use it yourself.",
+  doneOn: "Creative studio is ON. Customers can see it", doneOff: "Creative studio is OFF. Only you can open it" });
 const paintCharms = bindSwitch("charmsOn", { row: "charmsRow", btn: "charmsToggle", state: "charmsState", ask: "charmsAsk", yes: "charmsYes", no: "charmsNo" }, {
   onState: "ON: the Keychains & charms group shows in the shop", offState: "Off: hidden from the shop grid (turn on once prices are set)",
   askOn: "Show Keychains & charms in the shop grid?", askOff: "Hide Keychains & charms from the shop grid?",
@@ -1827,6 +1834,8 @@ const SITE_FIELDS = [
     ["vacationMsg", "Message (optional)", "area", "We're on a short break, back Nov 12. Made-to-order items are paused. Printables are still available instantly!"] ] },
   { g: "Design studio", d: "Lets customers design name tiles on the store. Also in the menu for a quick switch.", f: [
     ["studioOn", "Design studio is ON", "switch"] ] },
+  { g: "Creative studio", d: "Lets customers make letter posters, stickers and photo effects (the forge.html page). While it is off, only you can open it. Also in the menu for a quick switch.", f: [
+    ["forgeOn", "Creative studio is ON", "switch"] ] },
   { g: "Keychains & charms in the shop", d: "Shows the Keychains & charms group (country maps, states, team shirts, names) in the shop grid. Leave it off until the prices are set. The keepsakes page and its quote form keep working either way. Also in the menu for a quick switch.", f: [
     ["charmsOn", "Keychains & charms are shown in the shop grid", "switch"] ] },
   { g: "Watermark on previews", d: "Design previews on the keepsakes page carry a PRAJO PREVIEW watermark. Turn it off only when you want previews shown clean (for example during a sale).", f: [
@@ -2708,7 +2717,7 @@ function hubText(el) { const s = el.querySelector("small"); const t = [...el.chi
 let hubRows = [];
 function hubOpen() {
   setMenu(false);
-  const sw = $("hubSw"); hubRows = ["vacRow", "studioRow", "charmsRow"].map((id) => $(id)).filter(Boolean);
+  const sw = $("hubSw"); hubRows = ["vacRow", "studioRow", "forgeRow", "charmsRow"].map((id) => $(id)).filter(Boolean);
   hubRows.forEach((r) => sw.append(r));
   const used = new Set(), cards = [];
   const mk = (el, id) => { const [t, d] = hubText(el); used.add(el); return `<button class="hub-card" type="button" data-hid="${el.id || ""}" data-hi="${cards.push(el) - 1}" data-s="${esc((t + " " + d + " " + (HUB_EXTRA[id] || "")).toLowerCase())}"><b>${esc(t)}</b><small>${esc(d)}</small></button>`; };
