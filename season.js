@@ -110,13 +110,16 @@
       ctx.globalAlpha = p.a; ctx.save(); ctx.translate(x, p.y); ctx.rotate(p.k === "snow" ? 0 : p.k === "ghost" ? Math.sin(p.rot * 3 + p.ph) * .1 : Math.sin(p.rot) * .7 + p.rot * .3); ctx.drawImage(p.spr, -p.size * .6, -p.size * .6, p.size * 1.2, p.size * 1.2); ctx.restore();
     }
   }
+  // the drifting pieces belong to the top of the page: fade them out as the shopper scrolls past the first screen so they never sit over prices and photos
+  function fade() { if (!cvs) return; const k = Math.max(0, Math.min(1, 1 - (scrollY - H * .5) / (H * .6))); cvs.style.opacity = k; cvs.style.visibility = k ? "visible" : "hidden"; }
+  addEventListener("scroll", fade, { passive: true });
   function stop() { document.getElementById("seasonTree")?.remove(); cancelAnimationFrame(raf); raf = 0; cvs && cvs.remove(); cvs = ctx = null; parts = []; }
   function start(t) {
     stop(); theme = t; if (!t) return;
     if (t.tree) addTree();
     if (still()) return;
     cvs = document.createElement("canvas"); cvs.setAttribute("aria-hidden", "true"); cvs.id = "seasonFx";
-    cvs.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:30"; document.body.appendChild(cvs); ctx = cvs.getContext("2d"); size();
+    cvs.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:30"; document.body.appendChild(cvs); ctx = cvs.getContext("2d"); size(); fade();
     const n = W < 700 ? 5 : 9; parts = Array.from({ length: n }, () => make(true)); last = 0; raf = requestAnimationFrame(frame);
   }
   document.addEventListener("visibilitychange", () => { if (!cvs) return; if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { last = 0; raf = requestAnimationFrame(frame); } });

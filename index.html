@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="canonical" href="https://prajocustomstudio.com/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"PrAjo Custom Studio","url":"https://prajocustomstudio.com/","logo":"https://prajocustomstudio.com/logo.png","image":"https://prajocustomstudio.com/share-card.jpg","description":"Custom engraved and UV printed tumblers, mugs and keepsakes, made by hand in Sacramento, CA.","address":{"@type":"PostalAddress","addressLocality":"Sacramento","addressRegion":"CA","addressCountry":"US"},"sameAs":["https://www.etsy.com/shop/PrAjoCustomStudio"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"PrAjo Custom Studio","url":"https://prajocustomstudio.com/","logo":"https://prajocustomstudio.com/logo.png","image":"https://prajocustomstudio.com/share-card.jpg","description":"Custom engraved and UV printed tumblers, mugs and keepsakes, made by hand in Sacramento, CA.","address":{"@type":"PostalAddress","addressLocality":"Sacramento","addressRegion":"CA","addressCountry":"US"},"areaServed":[{"@type":"City","name":"Sacramento"},{"@type":"City","name":"Elk Grove"},{"@type":"City","name":"Galt"}],"sameAs":["https://www.etsy.com/shop/PrAjoCustomStudio"]}</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://mrnnrmyvjkyjcjnfomna.supabase.co" crossorigin>
@@ -754,7 +754,7 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
 .track-steps span.done { color: var(--cream); } .track-steps span.done::before { background: #2f9e62; border-color: #2f9e62; }
 .track-steps span.now { color: var(--gold-2, #e8c872); } .track-steps span.now::before { border-color: var(--gold-2, #e8c872); background: var(--gold-2, #e8c872); }
 @media (max-width: 600px) { .chat-fab { font-size: 0; gap: 0; width: 56px; height: 56px; padding: 0; justify-content: center; } .chat-fab svg { width: 26px; height: 26px; } .chat-fab .dot { position: absolute; top: 8px; right: 8px; } }
-@media (max-width: 600px) { .hero .wrap { padding-top: 6px; } .hero h1 { font-size: clamp(38px, 11.5vw, 56px); margin: 10px 0 14px; } .hero .lede { font-size: 16px; } .hero-cta { gap: 10px; } }
+@media (max-width: 600px) { .hero .wrap { padding-top: 6px; } .hero h1 { font-size: clamp(38px, 11.5vw, 56px); margin: 10px 0 14px; } .hero .lede { font-size: 16px; } .hero-cta { gap: 10px; flex-direction: column; align-items: stretch; } .hero-cta .btn { width: 100%; justify-content: center; text-align: center; } }
 /* ---- 3D design gallery ---- */
 #gallery { overflow: hidden; }
 .gal-wrap { position: relative; user-select: none; -webkit-user-select: none; }
@@ -779,9 +779,9 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
 /* tidy-up: even tiles, lighter phone first screen */
 .make-grid img { aspect-ratio: 1 / 1; object-position: center 46%; }
 @media (max-width: 600px) {
-  .trust ul { display: flex !important; overflow-x: auto; gap: 8px; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .trust ul { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 4px; }
   .trust ul::-webkit-scrollbar { display: none; }
-  .trust li { flex: none; padding: 8px 14px; border-radius: 999px; scroll-snap-align: start; }
+  .trust li { padding: 9px 12px; border-radius: 14px; text-align: center; }
   .trust li span { display: none !important; }
   .trust b { white-space: nowrap; font-size: 13px; }
   .deadline { padding: 7px 12px; font-size: 13px; }
@@ -855,7 +855,7 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
           <a class="btn btn-line" href="#make">Design yours</a>
         </div>
         <div class="proof">
-          <span><span class="stars" role="img" aria-label="5 out of 5 stars"></span> <span data-s="proof1"><b>5.0</b> on Etsy</span></span>
+          <span><span class="stars" role="img" aria-label="5 out of 5 stars"></span> <a href="#reviews" data-s="proof1" style="color:inherit;text-decoration:none"><b>5.0</b> on Etsy</a></span>
           <span data-s="proof2"><b>Local delivery</b> in Sacramento</span>
           <span data-s="proof3"><b>Personalized</b> just for you</span>
         </div>
@@ -1050,6 +1050,7 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
     <a data-link="etsy" href="https://www.etsy.com/shop/PrAjoCustomStudio" target="_blank" rel="noopener">Find us on Etsy ↗</a>
     <a href="#faq">Shipping &amp; FAQ</a>
     <a href="#track" data-track>Track my order</a>
+    <a href="custom-tumblers-sacramento.html">Sacramento &amp; local delivery</a>
     <a href="returns.html">Returns &amp; refunds</a>
     <a href="privacy.html">Privacy</a>
     <a href="#" id="privChoices">Your privacy choices</a>
