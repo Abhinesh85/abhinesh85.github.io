@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mrnnrmyvjkyjcjnfomna.supabase.co; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://mrnnrmyvjkyjcjnfomna.supabase.co https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- jsdelivr, huggingface and wasm-unsafe-eval are only for the Layer Editor's AI cutout (forge/layers.js), which downloads the open-source model on first use and runs it on this device. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Create · PrAjo Custom Studio</title>
 <meta name="description" content="Make your own letter posters, stickers and photo effects with PrAjo designs.">
@@ -64,11 +65,14 @@ async function siteOn() {
 }
 function start(owner) {
   $("ownerTag").hidden = !owner; $("app").hidden = false;
-  const s = document.createElement("script"); s.src = "forge/graphicforge.js";
-  s.onload = () => GraphicForge.mount($("app"), {
+  const s = document.createElement("script"); s.src = "forge/graphicforge.js?v=1.2.0";
+  const L = document.createElement("script"); L.src = "forge/layers.js?v=1.0.0";
+  s.onload = () => { L.onload = L.onerror = () => GraphicForge.mount($("app"), {
     title: "PrAjo Create", loadFonts: false, poolBase: "designs/", mode: "poster", storageKey: "prajo.forge",
+    // The 4500 px ornament PNGs are not uploaded yet (forge/assets/ornaments/hires/). Delete this line once they are, to bring back the 4500 px option.
+    ornamentHires: false,
     fontFamilies: ["Bebas Neue", "Cinzel", "Fraunces", "Manrope", "Fredoka", "Lilita One", "Archivo Black", "Rubik Mono One", "Zilla Slab", "Playfair Display", "Dancing Script", "Great Vibes", "Pacifico", "Lobster", "Satisfy", "Caveat", "Permanent Marker"]
-  });
+  }); document.body.append(L); };
   document.body.append(s);
 }
 (async () => {

@@ -51,6 +51,10 @@ details{border-top:1px solid var(--gf-line);padding:0 0 6px}details:first-child{
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:99}
 .modal.show{display:flex}.modal .box{background:var(--gf-panel);border:1px solid var(--gf-line);border-radius:12px;padding:16px;width:min(760px,92vw)}
 .modal textarea{height:300px;font:12px ui-monospace,Menlo,monospace}
+.uvbox{width:min(980px,96vw)!important;max-height:94vh;overflow:auto}.uvcols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+.uvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.uvgrid figure{margin:0}.uvgrid canvas.uvc{position:static;width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:6px;border:1px solid var(--gf-line);display:block}
+.uvgrid figcaption{font-size:12px;color:var(--gf-mute);margin-top:4px;display:flex;justify-content:space-between;gap:6px}.uvgrid figcaption b{color:var(--gf-text);font-weight:600}.uvwarn{color:#f3c969}
+@media(max-width:760px){.uvcols{grid-template-columns:1fr}}
 @media(max-width:900px){.body{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{max-height:320px;border-right:0;border-bottom:1px solid var(--gf-line)}}
 `;
 
@@ -507,7 +511,8 @@ function PosterTool(api) {
   extra.append(sizeNote);
   extra.append(el("p", { className: "hint", textContent: "Tip: for a photo with a plain background, tick “Magic background knockout” and use “Sample from top-left corner”. Black silhouette → Screen; white silhouette → Multiply." }));
   async function exportBlob(s) { await fonts(); const k = mk(W * s, P.H * s); draw(k.getContext("2d"), s, false); return withDpi(await toBlob(k), 300); }
-  return { id: "poster", label: "Letter Poster", panel, main: [bar, el("div", { className: "stage" }, wrap)], extraNodes: [modal], render, exportBlob, state: () => ({ ...P }) };
+  const print = () => { const [w, h] = dims(); return { blob: exportBlob(P.expW / W), base: `poster_${slug(P.ch)}_${w}x${h}` }; };
+  return { id: "poster", label: "Letter Poster", panel, main: [bar, el("div", { className: "stage" }, wrap)], extraNodes: [modal], render, exportBlob, print, state: () => ({ ...P }) };
 }
 
 /* ═════════════════════════ INFOGRAPHIC CARDS ═════════════════════════ */
@@ -686,7 +691,8 @@ function InfoTool(api, store) {
       files.push({ name: `${String(i + 1).padStart(2, "0")}_${slug(d.title)}.png`, data: new Uint8Array(await b.arrayBuffer()) }); await new Promise(r => setTimeout(r)); }
     api.emit(Promise.resolve(makeZip(files)), `${S.tpl}_batch_${files.length}.zip`, { tool: "infographic", template: S.tpl, count: files.length }); status(`Zipped ${files.length} cards.`);
   }
-  return { id: "info", label: "Infographic Cards", panel, main: [bar, el("div", { className: "stage" }, wrap)], extraNodes: [modal], render, exportBlob: async (s = 2) => withDpi(await toBlob(await paintCard(S.data[S.tpl], S.tpl, s)), 300), state: () => JSON.parse(JSON.stringify(S)) };
+  const print = () => { const s = S.x2 ? 2 : 1; return { blob: (async () => withDpi(await toBlob(await paintCard(S.data[S.tpl], S.tpl, s)), 300))(), base: `${S.tpl}_${slug(S.data[S.tpl].title)}_${W * s}x${S.H * s}` }; };
+  return { id: "info", label: "Infographic Cards", panel, main: [bar, el("div", { className: "stage" }, wrap)], extraNodes: [modal], render, exportBlob: async (s = 2) => withDpi(await toBlob(await paintCard(S.data[S.tpl], S.tpl, s)), 300), print, state: () => JSON.parse(JSON.stringify(S)) };
 }
 
 /* ═════════════════════════ DUAL-LIGHT PHOTO FX ═════════════════════════ */
@@ -821,7 +827,8 @@ function PhotoFx(api) {
   extra.append(el("p", { className: "hint", textContent: "Same idea as Photoshop's Gradient tool in Color / Soft-light mode over a dark portrait. For a plain dark studio look, use a photo with a dark background (or a transparent cut-out)." }));
   async function exportBlob(s) { const k = mk(W * s, P.H * s); compose(k.getContext("2d"), s); return withDpi(await toBlob(k), 300); }
   (async () => { const i = await assetImg("f_happy"); if (i) { IM.photo = i; } sync(); render(); thumbs(); })();
-  return { id: "fx", label: "Dual-Light FX", panel, main: [bar, el("div", { className: "stage" }, wrap)], render, exportBlob, state: () => ({ ...P }) };
+  const print = () => { const [w, h] = dims(); return { blob: exportBlob(P.expW / W), base: `dual-light_${w}x${h}` }; };
+  return { id: "fx", label: "Dual-Light FX", panel, main: [bar, el("div", { className: "stage" }, wrap)], render, exportBlob, print, state: () => ({ ...P }) };
 }
 const ASSET_CACHE = {};
 const assetImg = n => ASSET_CACHE[n] || (ASSET_CACHE[n] = new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = assetUrl(n); }));
@@ -1008,7 +1015,7 @@ function StickerTool(api) {
     el("button", { textContent: "Share", onclick: async () => { const b = await exportBlob(), f = new File([b], nameOf() + ".png", { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: S.text }); } catch (e) { } } else api.emit(Promise.resolve(b), nameOf() + ".png", { tool: "sticker" }); } }));
   buildTop(); sectionUI(); buildOpts(); panel.append(actions);
   (async () => { const i = await assetImg("flower"); if (i) { IM.raw = i; placeNew(i); rebuild(); } sectionUI(); buildOpts(); render(); })();
-  return { id: "sticker", label: "Sticker Studio", panel, main: [bar, stage, optRow], render, exportBlob, state: () => ({ ...S }) };
+  return { id: "sticker", label: "Sticker Studio", panel, main: [bar, stage, optRow], render, exportBlob, print: () => ({ blob: exportBlob(), base: nameOf() }), state: () => ({ ...S }) };
 }
 
 /* ═════════════════════════ XMAS LETTER ORNAMENTS ═════════════════════════ */
@@ -1074,11 +1081,13 @@ function OrnamentTool(api) {
     { l: "Export size", t: "select", k: "exp", num: true, o: [[1200, "1200 px (web)"], [2400, "2400 px"], [4500, "4500 px — full print resolution (needs the full PNGs)"]] },
   ];
   function sync() { buildForm(form, O, specs, k => { if (k === "name") O._custom = true; render(); }); }
-  fetch(ORN_HIRES + "Ornament_E_4500x4500.png", { method: "HEAD" }).then(r => { if (!r.ok) throw 0; }).catch(() => { const sp = specs.find(x => x.k === "exp"); sp.o = sp.o.filter(o => o[0] !== 4500); sync(); });
+  const noFullSize = () => { const sp = specs.find(x => x.k === "exp"); sp.o = sp.o.filter(o => o[0] !== 4500); if (O.exp === 4500) O.exp = 2400; sync(); };
+  // Host passes ornamentHires:false when the 4500 px PNGs are not uploaded, so the page skips a probe that would log a 404 on every load.
+  if (!ORN_HIRES) noFullSize(); else fetch(ORN_HIRES + "Ornament_E_4500x4500.png", { method: "HEAD" }).then(r => { if (!r.ok) throw 0; }).catch(noFullSize);
   async function exportBlob(k, s, name) {
     const prevN = O.name; if (name != null) O.name = name; let hi = null;
     try {
-      if (s >= 3.5) { hi = await new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = ORN_HIRES + `Ornament_${k}_4500x4500.png`; }); if (!hi) throw new Error("The full 4500 px PNGs are not available here. Pick 2400 px, or run the studio next to the Xmas_Letter_Ornaments folder."); }
+      if (s >= 3.5) { if (!ORN_HIRES) throw new Error("The full 4500 px PNGs are not uploaded yet. Pick 2400 px."); hi = await new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = ORN_HIRES + `Ornament_${k}_4500x4500.png`; }); if (!hi) throw new Error("The full 4500 px PNGs are not available here. Pick 2400 px, or run the studio next to the Xmas_Letter_Ornaments folder."); }
       const sc = Math.max(1, s), out = mk(W * sc, W * sc), x = out.getContext("2d"); x.imageSmoothingQuality = "high";
       if (hi) { x.save(); x.filter = filt(); x.drawImage(hi, 0, 0, out.width, out.height); x.restore(); await document.fonts.load(fontStr(40), O.name || "Aa").catch(() => 0); drawName(x, k, sc); } else await compose(x, k, sc);
       return withDpi(await toBlob(out), 300);
@@ -1097,13 +1106,153 @@ function OrnamentTool(api) {
   extra.append(el("div", { className: "btns" }, el("button", { className: "primary", textContent: "Export PNG", onclick: () => { const p = exportBlob(O.key, sc()); p.catch(e => api.status(e.message)); api.emit(p, `Ornament_${O.key}_${slug(O.name)}_${O.exp}.png`, { tool: "ornaments" }).catch(() => 0); } }), el("button", { textContent: "Batch names (ZIP)…", onclick: () => modal.classList.add("show") })));
   extra.append(el("p", { className: "hint", textContent: "Transparent PNG at 300 DPI. Full print size (4500 px) uses the original high-resolution ornaments." }));
   buildGrid(); sync(); buildVars();
-  return { id: "ornaments", label: "Xmas Ornaments", panel, main: [bar, el("div", { className: "stage" }, wrap)], extraNodes: [modal], render, exportBlob: (s = 1) => exportBlob(O.key, s), state: () => ({ ...O }) };
+  return { id: "ornaments", label: "Xmas Ornaments", panel, main: [bar, el("div", { className: "stage" }, wrap)], extraNodes: [modal], render, exportBlob: (s = 1) => exportBlob(O.key, s), print: () => ({ blob: exportBlob(O.key, sc()), base: `Ornament_${O.key}_${slug(O.name)}_${O.exp}` }), state: () => ({ ...O }) };
+}
+
+/* ═════════════════════════ UV PRINT LAYERS (colour + white + varnish) ═════════════════════════
+   Builds the files a UV printer such as the xTool O1 Omni needs from whatever the current tool exports:
+   the colour PNG, a white-ink mask and a varnish mask. All three share one size and 300 DPI, so they
+   line up when placed at the same spot. A mask is white where ink goes and transparent elsewhere, so it
+   prints the same whether or not the printer software reads it by greyscale or by transparency. */
+const UV_DEF = { white: "full", dark: 18, choke: 1, varnish: "full", gloss: 70, vchoke: 2 };
+/* grey-level erosion (running minimum, van Herk / Gil-Werman) — shrinks a mask by r px. Outside the image counts as covered,
+   so designs that run to the edge keep their white there. */
+function uvErode(a, w, h, r) {
+  r = Math.round(r); if (r < 1) return a;
+  const win = 2 * r + 1, m = Math.max(w, h) + 2 * r, p = new Uint8Array(m), g = new Uint8Array(m), hh = new Uint8Array(m), tmp = new Uint8Array(a.length), out = new Uint8Array(a.length);
+  const pass = (src, dst, n, lines, lineStep, step) => {
+    const len = n + 2 * r;
+    for (let L = 0; L < lines; L++) {
+      const base = L * lineStep; p.fill(255, 0, len);
+      for (let i = 0; i < n; i++) p[i + r] = src[base + i * step];
+      for (let i = 0; i < len; i++) g[i] = i % win === 0 ? p[i] : Math.min(g[i - 1], p[i]);
+      for (let i = len - 1; i >= 0; i--) hh[i] = (i === len - 1 || (i + 1) % win === 0) ? p[i] : Math.min(hh[i + 1], p[i]);
+      for (let i = 0; i < n; i++) dst[base + i * step] = Math.min(hh[i], g[i + win - 1]);
+    }
+  };
+  pass(a, tmp, w, h, w, 1); pass(tmp, out, h, w, 1, w); return out;
+}
+/* colour ImageData → { white, varnish } as 0–255 coverage arrays (null when switched off) */
+function uvMasks(img, o, k = 1) {
+  const d = img.data, n = img.width * img.height, white = o.white === "none" ? null : new Uint8Array(n), varnish = o.varnish === "none" ? null : new Uint8Array(n);
+  const ramp = (v, t) => Math.max(0, Math.min(1, (v - t) / 24 + .5));   // soft 24-level step around threshold t
+  const dk = o.dark * 2.55, gl = o.gloss * 2.55;
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const a = d[j + 3]; if (!a) continue;
+    const lum = .2126 * d[j] + .7152 * d[j + 1] + .0722 * d[j + 2];
+    if (white) white[i] = o.white === "dark" ? Math.round(a * ramp(lum, dk)) : a;
+    if (varnish && o.varnish !== "white") varnish[i] = o.varnish === "gloss" ? Math.round(a * ramp(lum, gl)) : a;
+  }
+  const W2 = white && uvErode(white, img.width, img.height, o.choke * k);
+  let V2 = varnish; if (varnish) V2 = o.varnish === "white" ? (W2 ? W2.slice() : null) : varnish;
+  if (V2) V2 = uvErode(V2, img.width, img.height, o.vchoke * k);
+  return { white: W2, varnish: V2 };
+}
+function uvMaskCanvas(arr, w, h, rgb = [255, 255, 255]) {
+  const c = mk(w, h), x = c.getContext("2d"), im = x.createImageData(w, h), d = im.data;
+  for (let i = 0, j = 0; i < arr.length; i++, j += 4) { d[j] = rgb[0]; d[j + 1] = rgb[1]; d[j + 2] = rgb[2]; d[j + 3] = arr[i]; }
+  x.putImageData(im, 0, 0); return c;
+}
+const uvCover = arr => { if (!arr) return 0; let s = 0; for (let i = 0; i < arr.length; i++) s += arr[i]; return s / (arr.length * 255); };
+async function blobPixels(blob) {
+  const bm = await createImageBitmap(blob), c = mk(bm.width, bm.height), x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(bm, 0, 0); if (bm.close) bm.close(); return x.getImageData(0, 0, c.width, c.height);
+}
+function UvLayers(api, store, getCur) {
+  const U = { ...UV_DEF, ...(store.get("uv") || {}) };
+  let src = null, srcBlob = null, base = "design", busy = false;
+  const form = el("div"), info = el("p", { className: "hint" }), warn = el("p", { className: "hint uvwarn" });
+  const pv = [["Colour", "checker"], ["White ink", "#3a3f4a"], ["Varnish", "#1d2a3a"]].map(([t, bg]) => { const c = mk(10, 10); c.className = "uvc"; return { t, bg, c, cap: el("span") }; });
+  const grid = el("div", { className: "uvgrid" }, ...pv.map(p => el("figure", {}, p.c, el("figcaption", {}, el("b", { textContent: p.t }), p.cap))));
+  const go = el("button", { className: "primary", textContent: "Download UV layers (ZIP)", onclick: () => download() });
+  const modal = el("div", { className: "modal" }, el("div", { className: "box uvbox" },
+    el("h2", { textContent: "UV print layers — colour, white ink, varnish" }),
+    el("p", { className: "hint", textContent: "Makes three files the same size as your export, ready to stack in xTool Studio: the colour art, where white ink goes, and where clear varnish goes." }),
+    el("div", { className: "uvcols" }, form, el("div", {}, grid, info, warn)),
+    el("div", { className: "btns" }, go, el("button", { className: "sm", textContent: "Close", onclick: () => modal.classList.remove("show") }))));
+  const pct = v => Math.round(v * 100) + "%", mm = px => (px / 300 * 25.4).toFixed(2);
+  const specs = [
+    { h: "White ink" },
+    { l: "White layer", t: "select", k: "white", o: [["full", "Full underbase"], ["dark", "Skip dark areas"], ["none", "No white layer"]] },
+    { t: "note", l: "Full underbase puts white under everything that prints. Skip dark areas leaves black parts unprinted so a black blank shows through." },
+    { l: "Skip areas darker than (%)", t: "range", k: "dark", min: 2, max: 60 },
+    { l: "Shrink white by (px at 300 DPI) — stops white showing at the edges", t: "range", k: "choke", min: 0, max: 12 },
+    { h: "Varnish (clear gloss)" },
+    { l: "Varnish layer", t: "select", k: "varnish", o: [["full", "Whole design"], ["gloss", "Highlights only"], ["white", "Same shape as the white"], ["none", "No varnish"]] },
+    { t: "note", l: "Highlights only puts gloss on the bright parts, which makes them pop against the matte areas." },
+    { l: "Highlights brighter than (%)", t: "range", k: "gloss", min: 20, max: 95 },
+    { l: "Shrink varnish by (px at 300 DPI)", t: "range", k: "vchoke", min: 0, max: 12 },
+    { t: "btns", b: [["Reset", () => { Object.assign(U, UV_DEF); store.set("uv", U); sync(); preview(); }]] },
+  ];
+  function sync() {
+    const sp = specs.filter(x => (x.k === "dark" && U.white !== "dark") || (x.k === "gloss" && U.varnish !== "gloss") || (x.k === "choke" && U.white === "none") || (x.k === "vchoke" && U.varnish === "none"));
+    buildForm(form, U, specs.filter(x => !sp.includes(x)), k => { store.set("uv", U); if (k === "white" || k === "varnish") sync(); preview(); });
+  }
+  function preview() {
+    if (!src) return;
+    const S = 300, k = Math.min(1, S / Math.max(src.width, src.height)), w = Math.max(1, Math.round(src.width * k)), h = Math.max(1, Math.round(src.height * k));
+    const small = mk(w, h), sx = small.getContext("2d", { willReadFrequently: true }); sx.drawImage(src._canvas, 0, 0, w, h);
+    const im = sx.getImageData(0, 0, w, h), m = uvMasks(im, U, k);
+    const layers = [small, m.white && uvMaskCanvas(m.white, w, h), m.varnish && uvMaskCanvas(m.varnish, w, h, [150, 205, 255])];
+    pv.forEach((p, i) => {
+      p.c.width = w; p.c.height = h; const x = p.c.getContext("2d");
+      if (p.bg === "checker") { for (let yy = 0; yy < h; yy += 10) for (let xx = 0; xx < w; xx += 10) { x.fillStyle = ((xx + yy) / 10) % 2 ? "#3a3f4a" : "#2c3038"; x.fillRect(xx, yy, 10, 10); } } else { x.fillStyle = p.bg; x.fillRect(0, 0, w, h); }
+      if (layers[i]) x.drawImage(layers[i], 0, 0); else { x.fillStyle = "#9aa1ad"; x.font = "13px system-ui"; x.textAlign = "center"; x.fillText("Off", w / 2, h / 2); }
+    });
+    pv[0].cap.textContent = ""; pv[1].cap.textContent = m.white ? pct(uvCover(m.white)) + " of the area" : "off"; pv[2].cap.textContent = m.varnish ? pct(uvCover(m.varnish)) + " of the area" : "off";
+    const solid = uvCover(m.white) > .985 && U.white === "full";
+    warn.textContent = solid ? "Your design has a solid background, so white covers the whole print area. Turn on a transparent background in the tool if you only want white under the art." : "";
+  }
+  async function open() {
+    const cur = getCur(); if (!cur || !cur.print) return api.status("This tool can't make UV layers yet.");
+    if (busy) return; busy = true; api.status("Rendering at print size…"); modal.classList.add("show"); go.disabled = true; info.textContent = "Rendering your design at print size…";
+    try {
+      const pr = cur.print(); srcBlob = await pr.blob; base = pr.base || "design";
+      const im = await blobPixels(srcBlob), c = mk(im.width, im.height); c.getContext("2d").putImageData(im, 0, 0); src = im; src._canvas = c;
+      info.textContent = `${im.width} × ${im.height} px = ${(im.width / 300).toFixed(2)} × ${(im.height / 300).toFixed(2)} in at 300 DPI. Shrink of 1 px = ${mm(1)} mm.`;
+      sync(); preview(); go.disabled = false; api.status("Ready");
+    } catch (e) { info.textContent = "Could not render this design: " + (e && e.message || e); api.status("UV layers failed"); }
+    finally { busy = false; }
+  }
+  async function download() {
+    if (!src || busy) return; busy = true; go.disabled = true; api.status("Building white and varnish layers…");
+    try {
+      await new Promise(r => setTimeout(r, 30));
+      const m = uvMasks(src, U, 1), w = src.width, h = src.height, files = [];
+      const add = async (name, blob) => files.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
+      await add(`${base}_1-color.png`, srcBlob);
+      if (m.white) await add(`${base}_2-white.png`, await withDpi(await toBlob(uvMaskCanvas(m.white, w, h)), 300));
+      if (m.varnish) await add(`${base}_3-varnish.png`, await withDpi(await toBlob(uvMaskCanvas(m.varnish, w, h)), 300));
+      files.push({ name: "HOW-TO-PRINT.txt", data: new TextEncoder().encode(howTo(w, h, m)) });
+      await api.emit(Promise.resolve(makeZip(files)), `${base}_uv-layers.zip`, { tool: "uv", white: U.white, varnish: U.varnish });
+    } catch (e) { api.status("UV layers failed: " + (e && e.message || e)); }
+    finally { busy = false; go.disabled = false; }
+  }
+  function howTo(w, h, m) {
+    const L = [
+      `UV print layers made in PrAjo Create: ${base}`,
+      `Every file is ${w} x ${h} px at 300 DPI (${(w / 300).toFixed(2)} x ${(h / 300).toFixed(2)} in). Keep them the same size and place them exactly on top of each other.`,
+      "",
+      `1-color.png: the colour artwork. Print it with colour ink only. If xTool Studio also adds white under this layer by itself, turn that off or reduce it for this layer, so white is not printed twice.`,
+    ];
+    if (m.white) L.push(`2-white.png: where white ink goes (white = ink, transparent = none). Set this layer to white ink only. Soft edges carry partial ink.`);
+    if (m.varnish) L.push(`3-varnish.png: where clear varnish goes. Set this layer to varnish only. More varnish passes give more gloss.`);
+    L.push("", "xTool Studio 1.11 and later can print a picture with white ink, varnish or fluorescent ink only, and can print by greyscale so brighter areas get more ink. These masks are pure white with transparency, so they work either way.",
+      "If you'd rather keep it simple, print 1-color.png alone in White + Color mode and xTool Studio makes the white from the transparency.",
+      "Run a small test piece first: blanks and ink settings vary.",
+      "", "Settings used:",
+      `- White: ${U.white}${U.white === "dark" ? ` (skip darker than ${U.dark}%)` : ""}, shrink ${U.choke} px (${mm(U.choke)} mm)`,
+      `- Varnish: ${U.varnish}${U.varnish === "gloss" ? ` (brighter than ${U.gloss}%)` : ""}, shrink ${U.vchoke} px (${mm(U.vchoke)} mm)`);
+    return L.join("\r\n");
+  }
+  sync();
+  return { open, modal };
 }
 
 /* ═════════════════════════ mount ═════════════════════════ */
 function mount(host, opts) {
   opts = Object.assign({ onExport: null, download: true, loadFonts: true, storageKey: "graphicforge.v1", fontBase: SCRIPT_BASE + "fonts/", assetBase: SCRIPT_BASE + "assets/subjects/", title: "GraphicForge Studio", mode: "poster" }, opts);
-  registerPrajoFonts(opts.fontBase); ASSET_BASE = opts.assetBase || ASSET_BASE; POOL_BASE = opts.poolBase || POOL_BASE; ORN_BASE = opts.ornamentBase || ORN_BASE; ORN_HIRES = opts.ornamentHires || (opts.ornamentBase ? opts.ornamentBase + "hires/" : ORN_HIRES); FONT_ALLOW = opts.fontFamilies || null; STREET_BASE = opts.streetBase || STREET_BASE; POOL_OVERRIDE = opts.pool || null;
+  registerPrajoFonts(opts.fontBase); ASSET_BASE = opts.assetBase || ASSET_BASE; POOL_BASE = opts.poolBase || POOL_BASE; ORN_BASE = opts.ornamentBase || ORN_BASE; ORN_HIRES = opts.ornamentHires === false ? null : opts.ornamentHires || (opts.ornamentBase ? opts.ornamentBase + "hires/" : ORN_HIRES); FONT_ALLOW = opts.fontFamilies || null; STREET_BASE = opts.streetBase || STREET_BASE; POOL_OVERRIDE = opts.pool || null;
   if (opts.loadFonts && !document.getElementById("gf-fonts")) document.head.append(el("link", { id: "gf-fonts", rel: "stylesheet", href: FONT_URL }));
   const root = host.attachShadow ? (host.shadowRoot || host.attachShadow({ mode: "open" })) : host;
   root.innerHTML = ""; root.append(el("style", { textContent: CSS }));
@@ -1119,15 +1268,26 @@ function mount(host, opts) {
     },
   };
   const tools = { poster: PosterTool(api), fx: PhotoFx(api), sticker: StickerTool(api), ornaments: OrnamentTool(api), info: InfoTool(api, store) }; let cur = null; const btns = {};
+  // tools added by other scripts (forge/layers.js) through GraphicForge.addTool
+  for (const make of EXTRA_TOOLS) { try { const t = make(api, { store, util: UTIL, root, show: id => show(id) }); if (t && t.id) { tools[t.id] = t; if (t.css) root.append(el("style", { textContent: t.css })); } } catch (e) { console.error("GraphicForge tool failed to load", e); } }
   function show(id) {
+    if (cur && cur.hide) cur.hide();
     cur = tools[id]; Object.entries(btns).forEach(([k, b]) => b.classList.toggle("on", k === id));
-    asideBox.replaceChildren(cur.panel); mainBox.replaceChildren(...cur.main); cur.render();
+    asideBox.replaceChildren(cur.panel); mainBox.replaceChildren(...cur.main); if (toLayers) toLayers.hidden = cur === tools.layers; if (cur.shown) cur.shown(); cur.render();
   }
   Object.entries(tools).forEach(([id, t]) => { btns[id] = el("button", { textContent: t.label, onclick: () => show(id) }); top.append(btns[id]); if (t.extraNodes) t.extraNodes.forEach(n => shell.append(n)); });
-  top.append(el("span", { className: "sp" }), stEl); root.append(shell);
+  const uv = UvLayers(api, store, () => cur); shell.append(uv.modal);
+  const toLayers = tools.layers && el("button", { textContent: "Send to Layers", title: "Open this design as a layer in the Layer Editor", onclick: async () => {
+    if (!cur || cur === tools.layers || !cur.print) return; api.status("Rendering…");
+    try { const pr = cur.print(); await tools.layers.addImageBlob(await pr.blob, pr.base); show("layers"); } catch (e) { api.status("Could not send: " + (e && e.message || e)); }
+  } });
+  top.append(el("span", { className: "sp" }), ...(toLayers ? [toLayers] : []), el("button", { textContent: "UV layers…", title: "Export colour, white ink and varnish files for UV printing", onclick: () => uv.open() }), stEl); root.append(shell);
   document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => cur && cur.render());
   show(tools[opts.mode] ? opts.mode : "poster");
-  return { show, render: () => cur.render(), exportPNG: (scale = 2) => cur.exportBlob(scale), getState: () => cur.state(), tools };
+  return { show, render: () => cur.render(), exportPNG: (scale = 2) => cur.exportBlob(scale), uvLayers: () => uv.open(), getState: () => cur.state(), tools };
 }
-window.GraphicForge = { mount, version: "1.0.0" };
+/* other scripts can add a tool: GraphicForge.addTool((api, ctx) => ({ id, label, panel, main, render, exportBlob, print, css })) before mount() */
+const EXTRA_TOOLS = [];
+const UTIL = { el, mk, sect, buildForm, readImg, dataImg, toBlob, withDpi, slug, hexOk, makeZip, poolList, fonts: () => allowF([...PRAJO, "Bebas Neue", "Anton", "Oswald", "Montserrat", "Poppins", "Cinzel", "Fraunces", "Playfair Display", "Great Vibes", "Dancing Script", "Pacifico", "Lobster", "Satisfy", "Caveat", "Permanent Marker", "Archivo Black", "Rubik Mono One", "Zilla Slab", "Lilita One", "Fredoka", "Manrope"]) };
+window.GraphicForge = { mount, version: "1.2.0", addTool: f => { EXTRA_TOOLS.push(f); }, util: UTIL };
 })();
