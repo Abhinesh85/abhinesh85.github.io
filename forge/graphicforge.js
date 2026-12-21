@@ -1268,16 +1268,26 @@ function mount(host, opts) {
     },
   };
   const tools = { poster: PosterTool(api), fx: PhotoFx(api), sticker: StickerTool(api), ornaments: OrnamentTool(api), info: InfoTool(api, store) }; let cur = null; const btns = {};
+  // tools added by other scripts (forge/layers.js) through GraphicForge.addTool
+  for (const make of EXTRA_TOOLS) { try { const t = make(api, { store, util: UTIL, root, show: id => show(id) }); if (t && t.id) { tools[t.id] = t; if (t.css) root.append(el("style", { textContent: t.css })); } } catch (e) { console.error("GraphicForge tool failed to load", e); } }
   function show(id) {
+    if (cur && cur.hide) cur.hide();
     cur = tools[id]; Object.entries(btns).forEach(([k, b]) => b.classList.toggle("on", k === id));
-    asideBox.replaceChildren(cur.panel); mainBox.replaceChildren(...cur.main); cur.render();
+    asideBox.replaceChildren(cur.panel); mainBox.replaceChildren(...cur.main); if (toLayers) toLayers.hidden = cur === tools.layers; if (cur.shown) cur.shown(); cur.render();
   }
   Object.entries(tools).forEach(([id, t]) => { btns[id] = el("button", { textContent: t.label, onclick: () => show(id) }); top.append(btns[id]); if (t.extraNodes) t.extraNodes.forEach(n => shell.append(n)); });
   const uv = UvLayers(api, store, () => cur); shell.append(uv.modal);
-  top.append(el("span", { className: "sp" }), el("button", { textContent: "UV layers…", title: "Export colour, white ink and varnish files for UV printing", onclick: () => uv.open() }), stEl); root.append(shell);
+  const toLayers = tools.layers && el("button", { textContent: "Send to Layers", title: "Open this design as a layer in the Layer Editor", onclick: async () => {
+    if (!cur || cur === tools.layers || !cur.print) return; api.status("Rendering…");
+    try { const pr = cur.print(); await tools.layers.addImageBlob(await pr.blob, pr.base); show("layers"); } catch (e) { api.status("Could not send: " + (e && e.message || e)); }
+  } });
+  top.append(el("span", { className: "sp" }), ...(toLayers ? [toLayers] : []), el("button", { textContent: "UV layers…", title: "Export colour, white ink and varnish files for UV printing", onclick: () => uv.open() }), stEl); root.append(shell);
   document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => cur && cur.render());
   show(tools[opts.mode] ? opts.mode : "poster");
   return { show, render: () => cur.render(), exportPNG: (scale = 2) => cur.exportBlob(scale), uvLayers: () => uv.open(), getState: () => cur.state(), tools };
 }
-window.GraphicForge = { mount, version: "1.1.0" };
+/* other scripts can add a tool: GraphicForge.addTool((api, ctx) => ({ id, label, panel, main, render, exportBlob, print, css })) before mount() */
+const EXTRA_TOOLS = [];
+const UTIL = { el, mk, sect, buildForm, readImg, dataImg, toBlob, withDpi, slug, hexOk, makeZip, poolList, fonts: () => allowF([...PRAJO, "Bebas Neue", "Anton", "Oswald", "Montserrat", "Poppins", "Cinzel", "Fraunces", "Playfair Display", "Great Vibes", "Dancing Script", "Pacifico", "Lobster", "Satisfy", "Caveat", "Permanent Marker", "Archivo Black", "Rubik Mono One", "Zilla Slab", "Lilita One", "Fredoka", "Manrope"]) };
+window.GraphicForge = { mount, version: "1.2.0", addTool: f => { EXTRA_TOOLS.push(f); }, util: UTIL };
 })();
