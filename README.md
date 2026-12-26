@@ -14,4 +14,4 @@ Customers design name tiles, ornaments, plaques, tumbler wraps and tags, save th
 
 ## Hosting
 - Live today on GitHub Pages: whatever is on `main` is published.
-- Prepared for Cloudflare, not switched on: `wrangler.jsonc`, `cloudflare/index.js` and `.assetsignore` (files kept off the website).
+- A test copy runs on Cloudflare (Workers project `prajo-store`, rebuilt from the branch chosen in its settings on every push). The domain does not point to it yet. Its files: `wrangler.jsonc`, `cloudflare/index.js` and `.assetsignore` (files kept off the website).
