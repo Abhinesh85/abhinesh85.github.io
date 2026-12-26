@@ -1,0 +1,43 @@
+:root{--rb:22 3 10;--ruby:rgb(var(--rb));--cream:#ffeed2;--acc:#f3cd7c;--glow:#ff9c33;--hand:"Great Vibes",cursive;--hs:1}
+*{box-sizing:border-box}html{background:#05080f;scroll-behavior:smooth}body{margin:0;color:var(--cream);font:19px/1.5 Marcellus,Georgia,serif}
+.wait,.play{overflow:hidden;height:100svh}[hidden]{display:none!important}
+#stage{position:fixed;inset:0;height:100lvh;overflow:hidden;background:#05080f}#stage>*,#box>*{position:absolute;inset:0;width:100%;height:100%}
+#amb{display:none}#box>*{object-fit:cover;object-position:50% 50%}
+#box{transition:transform 4.2s cubic-bezier(.45,.05,.3,1)}
+#film,#last{opacity:0}#film{transition:opacity .35s}.play #film,.shown #film{opacity:1}.nofilm #last{opacity:1}.nofilm #film{opacity:0!important}
+/* the picture sinks a little at the end, so the sky above the mandap has room for the names */
+.sky #box{transform:translateY(9lvh)}.sky #box>*{-webkit-mask:linear-gradient(#0000,#000 13%);mask:linear-gradient(#0000,#000 13%)}.sky #stage{background:linear-gradient(#040811,#081121 22%,#05080f 40%)}
+#dusk{background:rgb(var(--rb));opacity:0}
+.room{position:absolute;inset:0;opacity:0;overflow:hidden;background:var(--ruby);will-change:opacity}.room img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;will-change:transform}
+.room::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(var(--rb)/0.00) 30%,rgb(var(--rb)/0.60) 52%,rgb(var(--rb)/0.94) 78%)}
+#gold{pointer-events:none}
+#ask{position:fixed;inset:0;z-index:3;width:100%;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:opacity .9s;text-shadow:0 0 24px #000}#ask span{position:absolute;left:16px;right:16px;top:12%}
+#ask b{display:block;font:400 calc(clamp(44px,12.4vw,76px)*var(--hs))/1.1 var(--hand);color:var(--acc);text-shadow:0 0 26px color-mix(in srgb,var(--glow) 55%,#0000);margin-bottom:8px}#ask i{font-style:normal;font-size:21px;animation:br 2.8s ease-in-out infinite}@keyframes br{50%{opacity:.65}}
+body:not(.wait) #ask{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .9s,visibility 0s .9s}
+#tools{position:fixed;z-index:4;top:max(12px,env(safe-area-inset-top));right:12px;display:flex;gap:8px;opacity:0;visibility:hidden;transition:opacity .5s}.play:not(.sky) #tools{opacity:1;visibility:visible}
+.b,form button{display:inline-flex;align-items:center;font:inherit;font-size:17px;line-height:1.2;color:var(--cream);min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffdf9c55;background:rgb(var(--rb)/.78);text-decoration:none;cursor:pointer}
+main{position:relative;z-index:2;opacity:0;visibility:hidden}.shown main{opacity:1;visibility:visible;transition:opacity 1.4s}
+section{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px}
+#names{height:100svh;justify-content:flex-end;padding-bottom:max(18px,3svh)}
+#blessing,#end{min-height:110svh;justify-content:center}.say{max-width:560px;text-shadow:0 2px 12px #000}.say>p{font-size:21px;margin:0 0 26px;text-wrap:balance}
+dl{margin:0 0 30px;display:grid;gap:22px}dd{margin:0}dt,h2{text-wrap:balance;font:400 calc(clamp(50px,14vw,76px)*var(--hs))/1.12 var(--hand);margin:0;padding:.06em .12em .1em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 5px #000b)}
+.ev{min-height:150svh;justify-content:flex-end}.ev>div{position:sticky;bottom:0;padding-bottom:max(34px,6svh);max-width:460px;text-shadow:0 1px 8px #000}
+.ev p{margin:0 0 8px}.ev .when{font-size:22px;color:var(--acc)}.ev .wear{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;margin-top:16px}.ev .wear s{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #fff5,0 2px 6px #0009}
+form{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 16px}input{flex:1 1 120px;min-width:0;min-height:44px;font:inherit;font-size:17px;color:var(--cream);padding:0 16px;border-radius:22px;border:1px solid #ffdf9c88;background:rgb(var(--rb)/.88)}form button{background:#e9bd66;color:#2a1204;border:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+:focus-visible{outline:3px solid #ffdf9c;outline-offset:3px}#ask:focus-visible{outline-offset:-8px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* wide screens: the upright film stands in the middle, its own light spills out on both sides, and it steps aside for the names */
+@media(min-aspect-ratio:1/1){
+ #amb{display:block;inset:-8%;width:116%;height:116%;filter:blur(34px) brightness(.62) saturate(1.1);transition:opacity 1.5s}
+ #box{left:50%;right:auto;width:min(80vh,56vw);margin-left:calc(min(80vh,56vw)/-2)}#box>*{object-position:50% 56%;-webkit-mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}
+ .sky #box{transform:translateX(23vw)}.sky #box>*{-webkit-mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}
+ #ask span{top:7%}#names{align-items:flex-start;padding-left:0}#names .b{margin-left:27vw;transform:translateX(-50%);margin-bottom:9svh}
+ .room img{width:58%}.room img{-webkit-mask:linear-gradient(90deg,#000 62%,#0000);mask:linear-gradient(90deg,#000 62%,#0000)}.room.r img{left:42%;-webkit-mask:linear-gradient(270deg,#000 62%,#0000);mask:linear-gradient(270deg,#000 62%,#0000)}.room::after{display:none}
+ .ev{min-height:140svh;justify-content:flex-start;padding:0}.ev>div{bottom:auto;top:0;height:100svh;width:44%;max-width:none;padding:0 3vw;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-left:54%}.ev.r>div{margin-left:0;margin-right:54%}
+ #blessing,#end{align-items:flex-start;padding:0}.say{width:50vw;max-width:none;padding:0 4vw}
+}
+@media(max-height:480px){.say>p{font-size:18px;margin-bottom:12px}dt,h2{font-size:calc(44px*var(--hs))}body{font-size:17px}dl{margin-bottom:12px}.ev .when{font-size:19px}}
+@media(max-width:350px){dt,h2{font-size:calc(42px*var(--hs))}.ev{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.embed #try{display:none}
+.fast #box,.fast main{transition:none!important}
