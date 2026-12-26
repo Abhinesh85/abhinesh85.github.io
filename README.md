@@ -11,3 +11,7 @@ Customers design name tiles, ornaments, plaques, tumbler wraps and tags, save th
 - `invitations/index.html`: the page customers see. Not linked from the shop, not in the sitemap, and marked `noindex` until invitations go on sale.
 - `invitations/design/`: the invitation designer and, in `design/grand/`, the lotus film. These are generated copies: change the originals, then copy them again.
 - This repository is public. Never commit a couple's names, addresses, guest lists or photos.
+
+## Hosting
+- Live today on GitHub Pages: whatever is on `main` is published.
+- Prepared for Cloudflare, not switched on: `wrangler.jsonc`, `cloudflare/index.js` and `.assetsignore` (files kept off the website).
