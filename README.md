@@ -6,3 +6,8 @@ Customers design name tiles, ornaments, plaques, tumbler wraps and tags, save th
 - `custom-designs-setup.sql`: run once in Supabase (table `custom_designs`, private bucket `design-previews`, row-level rules).
 - `supabase/functions/design-notify`: Telegram alert for each new design. Deploy with `--no-verify-jwt`; needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 - `admin.html` → menu → **Custom designs**: review, set status, add notes, open the design back in the studio.
+
+## Invitations (`invitations/`)
+- `invitations/index.html`: the page customers see. Not linked from the shop, not in the sitemap, and marked `noindex` until invitations go on sale.
+- `invitations/design/`: the invitation designer and, in `design/grand/`, the lotus film. These are generated copies: change the originals, then copy them again.
+- This repository is public. Never commit a couple's names, addresses, guest lists or photos.
