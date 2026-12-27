@@ -3,6 +3,7 @@
   "name": "prajo-store",
   "main": "cloudflare/index.js",
   "compatibility_date": "2026-12-01",
+  "previews": {}, // Cloudflare needs this, even empty, to build a preview of each pull request
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
