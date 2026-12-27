@@ -102,6 +102,7 @@ details{border-top:1px solid #f5ecdc26;max-width:760px}details:last-of-type{bord
 .faq{margin-top:28px}
 footer{padding:36px 0 44px;font-size:15px;color:var(--muted)}footer .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.packs{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.packs>li{border:1px solid #d9cdb4;border-radius:12px;padding:22px;background:#fff;color:#1d2433}.packs strong{display:block;font:400 42px/1.2 "Fraunces",Georgia,serif;margin:4px 0 10px}.packs ul{list-style:none;padding:0;margin:0}.packs ul li{padding:4px 0}
 </style>
 </head>
 <body>
@@ -167,20 +168,22 @@ footer{padding:36px 0 44px;font-size:15px;color:var(--muted)}footer .wrap{displa
   <img class="shot" src="img/designer.webp" alt="The design page, with celebration choices beside a wedding invitation" width="1400" height="880" loading="lazy" decoding="async">
 </div></section>
 
+<section class="band" id="prices" hidden><div class="wrap"><h2>Prices</h2><p class="lead">One payment for one celebration.</p><ul class="packs" id="packs"></ul></div></section>
+
 <section class="band"><div class="wrap">
-  <h2>How it will work</h2>
+  <h2 id="how">How it will work</h2>
   <ol class="steps">
     <li><b>Try a design</b>Change the names, colors and events until it feels like your day.</li>
-    <li><b>Send us your choices</b>Copy them with one button and email them to us.</li>
+    <li id="step2"><b>Send us your choices</b>Copy them with one button and email them to us.</li>
     <li><b>Check every word</b>We finish it with you. Nothing goes to guests until you approve it.</li>
     <li><b>Share one link</b>Send it by WhatsApp, text or email. Guests open it with no app and no sign-in.</li>
   </ol>
 </div></section>
 
 <section class="band ask"><div class="wrap">
-  <h2>Have a date in mind?</h2>
-  <p class="lead">Orders are not open yet. Tell us what you are celebrating and when, and we will write back when we can make yours.</p>
-  <a class="btn" href="mailto:hello@prajocustomstudio.com?subject=Invitation%20for%20our%20celebration&amp;body=We%20are%20celebrating%3A%0AOur%20date%3A%0AThe%20design%20we%20like%3A">Email us your date</a>
+  <h2 id="askh">Have a date in mind?</h2>
+  <p class="lead" id="askp">Orders are not open yet. Tell us what you are celebrating and when, and we will write back when we can make yours.</p>
+  <a class="btn" id="askb" href="mailto:hello@prajocustomstudio.com?subject=Invitation%20for%20our%20celebration&amp;body=We%20are%20celebrating%3A%0AOur%20date%3A%0AThe%20design%20we%20like%3A">Email us your date</a>
   <div class="faq">
     <details><summary>Our customs are different from the sample. Can you change it?</summary><p>Yes. The wording, events and order in each sample are only a starting point, because customs differ by family and region. Tell us how your family does it.</p></details>
     <details><summary>What do guests need to open it?</summary><p>Only the link and a phone or computer with a web browser. On a slow connection the lotus film switches to a lighter copy.</p></details>
@@ -191,6 +194,11 @@ footer{padding:36px 0 44px;font-size:15px;color:var(--muted)}footer .wrap{displa
 </main>
 <footer><div class="wrap"><span>PrAjo Custom Studio, Sacramento, California</span><a href="https://prajocustomstudio.com/">Gift shop</a><a href="https://prajocustomstudio.com/privacy.html">Privacy</a><a href="https://prajocustomstudio.com/terms.html">Terms</a><a href="https://prajocustomstudio.com/accessibility.html">Accessibility</a><a href="mailto:hello@prajocustomstudio.com">hello@prajocustomstudio.com</a></div></footer>
 <script>
+/* prices and "orders are open" come from the store admin (Invitations). Until a price is filled in and orders are switched on, nothing here changes. */
+fetch('/invitations/api',{method:'POST',headers:{'content-type':'application/json'},body:'{"action":"settings"}'}).then(r=>r.ok?r.json():0).then(d=>{if(!d?.open)return;const $=i=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+ for(const p of d.packages){const li=document.createElement('li'),ul=document.createElement('ul');ul.append(...p.includes.map(x=>el('li',x)));li.append(el('b',p.name),el('strong','$'+(p.price/100).toFixed(p.price%100?2:0)),ul);$('packs').append(li)}
+ $('prices').hidden=false;$('how').textContent='How it works';$('step2').replaceChildren(el('b','Order it'),'Choose a package and pay on Stripe’s secure page.');
+ $('askh').textContent='Ready when you are';$('askp').textContent='Design it first, for free. You pay only when you order.';$('askb').textContent='Design your invitation';$('askb').href='design/index.html'}).catch(()=>{});
 /* the film: nothing is downloaded until someone asks to watch */
 {const $=i=>document.getElementById(i),hero=$('hero').classList,v=$('v'),last=document.querySelector('.last'),net=navigator.connection||{},slow=net.saveData||/2g|3g/.test(net.effectiveType||'');
 const load=()=>{if(!last.src)last.src=last.dataset.src};

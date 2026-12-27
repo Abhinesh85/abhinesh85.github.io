@@ -7,6 +7,6 @@
     "directory": ".",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/*.html", "/*.mp4", "/*.mp3"]
+    "run_worker_first": ["/*.html", "/*.mp4", "/*.mp3", "/i/*", "/invitations/api"]
   }
 }

@@ -8,10 +8,14 @@ Customers design name tiles, ornaments, plaques, tumbler wraps and tags, save th
 - `admin.html` → menu → **Custom designs**: review, set status, add notes, open the design back in the studio.
 
 ## Invitations (`invitations/`)
-- `invitations/index.html`: the page customers see. Not linked from the shop, not in the sitemap, and marked `noindex` until invitations go on sale.
+- `invitations/index.html`: the page customers see. Not linked from the shop, not in the sitemap, and marked `noindex` until invitations go on sale. It shows prices only when orders are open and a package has a price.
 - `invitations/design/`: the invitation designer and, in `design/grand/`, the lotus film. These are generated copies: change the originals, then copy them again.
+- `invitations/order/` (order and pay), `invitations/yours/` (the couple's private page: approve, guest list, replies) and `invitations/orders/` (for the owner: pricing table, open/closed switch, orders; also in `admin.html` → **Invitations**). They share `desk.css` and `desk.js`.
+- A couple's page is `/i/<names>`, made by `cloudflare/invitations.js` from the designer page plus the couple's words from the database.
+- `supabase/invitations-setup.sql`: run once (tables `invite_*` and `invitations`, bucket `invite-photos`). `supabase/functions/invitations`: deploy with `--no-verify-jwt`; it shares the checkout's Stripe, Telegram and Resend secrets.
+- Before going on sale: fill in prices, switch orders on, then remove `noindex` from `invitations/index.html` and link it from the shop.
 - This repository is public. Never commit a couple's names, addresses, guest lists or photos.
 
 ## Hosting
-- Live today on GitHub Pages: whatever is on `main` is published.
-- A test copy runs on Cloudflare (Workers project `prajo-store`, rebuilt from the branch chosen in its settings on every push). The domain does not point to it yet. Its files: `wrangler.jsonc`, `cloudflare/index.js` and `.assetsignore` (files kept off the website).
+- Cloudflare (Workers project `prajo-store`) builds and publishes whatever is on `main`. Its files: `wrangler.jsonc`, `cloudflare/` and `.assetsignore` (files kept off the website).
+- GitHub Pages still publishes a spare copy of `main`, which the domain does not point to. Invitations and guest replies work only on Cloudflare.

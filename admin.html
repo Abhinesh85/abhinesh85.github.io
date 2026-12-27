@@ -551,6 +551,7 @@ body.withshell main.wrap { max-width: 1480px; }
         <button type="button" role="menuitem" id="dpBtn">🔍 Find duplicates<small>Spot repeated designs and listings, then clear them out</small></button>
         <button type="button" role="menuitem" id="helpBtn">📘 How to update your site<small>Plain-language steps, no coding</small></button>
         <button type="button" role="menuitem" id="dsBtn">🎨 Custom designs<small id="dsState">Designs customers sent from the Design studio</small></button>
+        <a role="menuitem" href="/invitations/orders/" target="_blank" rel="noopener">💌 Invitations<small>Prices, orders and the open or closed switch</small></a>
         <button type="button" role="menuitem" id="slBtn">🏷 Run a sale<small id="slState">Percent off selected or all products</small></button>
         <button type="button" role="menuitem" id="lvBtn">🟢 Live visitors<small id="lvState">Who is on the store right now, and from where</small></button>
         <button type="button" role="menuitem" id="rvBtn">⭐ Reviews<small id="rvState">Approve customer reviews, ask buyers for one</small></button>
@@ -3550,7 +3551,7 @@ $("cvBody").addEventListener("click", async (e) => {
 /* ---- Dashboard shell: sidebar + Overview (the home screen) ---- */
 const RAIL = [
   ["Run the shop", [["ov", "🏠", "Overview", "", 1], ["pr", "🛍", "Products", "", 1], ["@/PrAjoCustomStudio/", "📦", "Orders & costing", "", 1], ["inBtn", "📥", "Inbox", "inb", 1], ["caBtn", "🛒", "Carts", "cart", 0]]],
-  ["Grow the shop", [["anBtn", "📊", "Reports", "", 0], ["slBtn", "🏷", "Run a sale", "", 0], ["rvBtn", "⭐", "Reviews", "rev", 0], ["dsBtn", "🎨", "Custom designs", "ds", 0]]],
+  ["Grow the shop", [["anBtn", "📊", "Reports", "", 0], ["slBtn", "🏷", "Run a sale", "", 0], ["rvBtn", "⭐", "Reviews", "rev", 0], ["dsBtn", "🎨", "Custom designs", "ds", 0], ["@/invitations/orders/", "💌", "Invitations", "", 1]]],
   ["The site", [["apBtn", "🖌", "Appearance", "", 0], ["siteBtn", "⚙️", "Site settings", "", 0], ["tlBtn", "🩺", "Health & backup", "", 0], ["hsBtn", "🕘", "History", "", 0], ["menuBtn", "⋯", "More", "", 1]]],
 ];
 let shView = "ov", ovT = 0, ovBusy = false;
