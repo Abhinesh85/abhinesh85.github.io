@@ -557,3 +557,6 @@ body{background:none!important;isolation:isolate}#yard,.scene,#close,#behind{z-i
 .f textarea{display:block;width:100%;margin-top:4px;border:1.5px solid #8b8674;border-radius:9px;background:#fff;padding:9px 12px;font:400 17px/1.4 inherit;font-size:17px;font-weight:400}.f small{font-weight:400;color:#5b574c}.f input:disabled{background:#eee8da;color:#5b574c}.fact{border-bottom:1px solid #d9d2c3;margin-bottom:14px}
 body.noreply :is(#reply,#join,#vote,#plain [data-reply]){display:none!important}
 
+/* narrow phones: three buttons and "Skip opening" share one line */
+@media(max-width:375px){body #tools #tune span{display:none}}
+
