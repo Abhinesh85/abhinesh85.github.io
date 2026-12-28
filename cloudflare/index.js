@@ -1,8 +1,12 @@
-/* 1. Keeps today's addresses (/tumbler.html) without redirecting them.
+import { api, invitation } from './invitations.js';
+/* 0. Couples' invitations: see invitations.js.
+   1. Keeps today's addresses (/tumbler.html) without redirecting them.
    2. iPhones play video and sound only when a server can send part of a file, which plain static files here cannot do. */
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/invitations/api') return api(request, env);
+    if (url.pathname.startsWith('/i/')) return invitation(request, env);
     if (url.pathname.endsWith('.html')) {
       url.pathname = url.pathname.replace(/(index)?\.html$/, '');
       return env.ASSETS.fetch(new Request(url, request));

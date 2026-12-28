@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mrnnrmyvjkyjcjnfomna.supabase.co; font-src 'self'; connect-src 'self' https://mrnnrmyvjkyjcjnfomna.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Your invitation | PrAjo Custom Studio</title>
+<link rel="icon" type="image/webp" href="../img/medallion.webp">
+<link rel="stylesheet" href="../fonts/page.css"><link rel="stylesheet" href="../desk.css">
+</head>
+<body>
+<header class="top"><div><a href="../index.html"><img src="../img/medallion.webp" alt="" width="36" height="36">PrAjo Custom Studio</a><a href="mailto:hello@prajocustomstudio.com">Email us</a></div></header>
+<main id="main"><p>One moment…</p></main>
+<script type="module">
+import { $, esc, usd, api, chosen, pictures, listed, send, links, keepLink, copy, toast, shelf } from '../desk.js';
+const main = $('main'), q = new URLSearchParams(location.search), at = location.hash.slice(1).split('/'); let token = /^[a-z0-9]{32}$/.test(at[0]) ? at[0] : links()[q.get('paid') || q.get('order')] || '', d = null, tries = 0;
+if (!token) { const l = Object.entries(links()); token = l.length === 1 ? l[0][1] : '' }
+const call = (a, b) => api(a, { token, ...b }), link = g => `${location.origin}/i/${d.slug}${g ? '?g=' + g : ''}`;
+const fail = m => main.innerHTML = `<h1>We could not open your page</h1><p class="lead">${esc(m)}</p><p style="margin-top:24px"><a class="btn" href="mailto:hello@prajocustomstudio.com?subject=Our%20invitation">Email us</a></p>`;
+const evName = k => d.design.events?.[k] || k, list = () => d.design.S.events;
+async function save() { // back from the design page with changes
+  main.innerHTML = '<h1>Saving your changes</h1><p class="lead" id="sv" role="status">One moment…</p>'; const o = chosen(), pics = await pictures(o);
+  if (!d.allowPhotos) for (const k in pics) if (k !== 'share') delete pics[k];
+  const r = await call('save_design', { design: o.design, photos: listed(pics) }), bad = await send(pics, r.uploads, m => $('sv').textContent = m); sessionStorage.removeItem('invitation-edit'); location.hash = token; d = await call('mine'); draw(); toast(bad.length ? `Saved, but ${bad.length} photo${bad.length > 1 ? 's' : ''} did not arrive. Please add ${bad.length > 1 ? 'them' : 'it'} again.` : 'Saved') }
+async function edit() { // hands the saved design to the design page
+  const v = (() => { try { return JSON.parse(localStorage.getItem('invitation-design-2')) || {} } catch { return {} } })(); v.v = 5; v.kind = d.kind; (v.ST ||= {})[d.kind] = d.design.S; localStorage.setItem('invitation-design-2', JSON.stringify(v));
+  const p = x => x && { src: x.url, path: x.path, x: x.x, y: x.y }, P = { our: p(d.photos.our) || null, reel: Object.keys(d.photos).filter(k => /^r\d$/.test(k)).sort().map(k => p(d.photos[k])), events: Object.fromEntries(Object.keys(d.photos).filter(k => k.startsWith('e-')).map(k => [k.slice(2), p(d.photos[k])])) };
+  await shelf(s => s.put(P, 'all')); sessionStorage.setItem('invitation-edit', token); location.href = '../design/index.html' }
+const STEP = { new: 0, paid: 1, ready: 2, live: 3, off: 3 };
+const boxes = (name, on) => list().length > 1 ? `<fieldset style="border:0;padding:0;margin:14px 0 0"><legend style="font-weight:700">Invited to</legend>${list().map(k => `<label class="c"><input type="checkbox" name="${name}" value="${esc(k)}" ${!on.length || on.includes(k) ? 'checked' : ''}><span>${esc(evName(k))}</span></label>`).join('')}</fieldset>` : '';
+const picked = (f, name) => { const b = [...f.querySelectorAll(`[name=${name}]`)], on = b.filter(x => x.checked).map(x => x.value); return on.length === b.length ? [] : on };
+function sheet() { const cell = s => { s = String(s ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' }, by = Object.fromEntries(d.replies.filter(r => r.guest).map(r => [r.guest, r])), rows = [['Household', 'Table', 'Up to', ...list().map(evName), 'Food', 'Message']];
+  for (const g of d.guests) { const r = by[g.code]; rows.push([g.name, g.table, g.seats, ...list().map(k => r ? r.answers[k] ?? '' : g.events.length && !g.events.includes(k) ? '' : 'no reply yet'), r?.food, r?.wish]) }
+  for (const r of d.replies.filter(r => !r.guest)) rows.push([r.name, '', '', ...list().map(k => r.answers[k] ?? ''), r.food, r.wish]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = 'guest-list.csv'; a.click() }
+function draw() {
+  const s = STEP[d.status], w = `${location.origin}/i/${d.slug}?preview=${d.preview}`, by = Object.fromEntries(d.replies.filter(r => r.guest).map(r => [r.guest, r])), sum = k => d.replies.reduce((t, r) => t + (r.answers[k] || 0), 0), steps = ['Pay', 'We read every word', 'You approve it', 'Share it with your guests'];
+  const said = r => list().filter(k => r.answers[k] !== undefined).map(k => `${esc(evName(k))}: ${r.answers[k] || 'no'}`).join(' · ') + (r.food ? `<br>Food: ${esc(r.food)}` : '') + (r.wish ? `<br>“${esc(r.wish)}”` : '');
+  main.innerHTML = `<h1>${esc(d.title)}</h1><p class="lead">Order ${esc(d.code)}, ${esc(d.package)}</p>
+  ${q.get('photos') ? `<div class="look"><p>${esc(q.get('photos'))} of your photos did not arrive. Please open the design and add them again.</p></div>` : ''}
+  <ul class="steps">${steps.map((t, i) => `<li class="${i < s || d.status === 'live' ? 'done' : i === s ? 'now' : ''}"><i>${i < s || d.status === 'live' ? '✓' : i + 1}</i><span>${t}</span></li>`).join('')}</ul>
+  <section>${d.status === 'new' ? `<h2>${q.get('paid') && tries < 8 ? 'Checking your payment…' : 'Pay to start'}</h2><p>${usd(d.price)}, once. You pay on Stripe’s secure page.</p><p class="err" role="alert" id="perr"></p><button class="btn" data-a="pay">Pay ${usd(d.price)}</button>`
+    : d.status === 'paid' ? `<h2>We are reading every word</h2><p>We will email ${esc(d.email)} when it is ready for you to approve. You can add your guest list meanwhile.</p>`
+    : d.status === 'ready' ? '<h2>Ready for you to approve</h2><p>Look at it once more below. When you approve it, your guests’ links start working. You can still change it afterwards.</p><button class="btn" data-a="approve">Approve and switch on</button>'
+    : d.status === 'live' ? `<h2>Your invitation is live</h2><p>${d.allowReplies ? 'Send each household its own link from the guest list, or share this one with everybody.' : 'Share this link with your guests.'}</p><p style="overflow-wrap:anywhere"><a href="${esc(link())}" target="_blank">${esc(link())}</a></p><div class="row"><button class="btn" data-a="copy">Copy the link</button><a class="btn line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${d.title}. Tap to open our invitation: ${link()}`)}">Share on WhatsApp</a></div>`
+    : '<h2>Your invitation has closed</h2><p>Guests can no longer open it. Email us if you would like it back.</p>'}</section>
+  <section><h2>See it as a guest</h2><div class="phone"><iframe title="Your invitation" src="${esc(w)}" loading="lazy" allow="autoplay"></iframe></div><div class="row" style="justify-content:center;margin-top:18px"><a class="btn line" href="${esc(w)}" target="_blank">Open it full size</a><button class="btn line" data-a="edit">Change the design</button></div></section>
+  ${d.allowReplies ? `<section id="replies"><h2>Replies</h2><div class="count">${list().map(k => `<div><b>${sum(k)}</b><span>coming to ${esc(evName(k))}</span></div>`).join('')}<div><b>${d.guests.filter(g => by[g.code]).length} of ${d.guests.length}</b><span>households have replied</span></div></div>
+   ${d.kind === 'baby-shower' ? `<p style="margin-top:14px">Guesses: ${d.votes.blue} blue, ${d.votes.pink} pink</p>` : ''}${d.replies.length || d.guests.length ? '<p style="margin-top:16px"><button class="btn line sm" data-a="csv">Download as a spreadsheet</button></p>' : ''}
+   ${d.replies.filter(r => !r.guest).length ? `<h3 style="margin-top:24px">From the open link</h3><ul class="list" style="margin-top:8px">${d.replies.filter(r => !r.guest).map(r => `<li><b>${esc(r.name)}</b><br>${said(r)}<div class="row"><button class="btn line sm" data-a="rdel" data-id="${esc(r.id)}" data-n="${esc(r.name)}">Remove</button></div></li>`).join('')}</ul>` : ''}
+   ${d.parts.length ? `<details style="margin-top:18px"><summary>What guests are taking part in (${d.parts.length})</summary><ul class="list">${d.parts.map(p => `<li><b>${esc(p.name)}</b>, ${esc(p.part)} ${p.slot + 1}${p.wish ? `<br>“${esc(p.wish)}”` : ''}</li>`).join('')}</ul></details>` : ''}</section>
+  <section id="guests"><h2>Guest list</h2><p>Each household gets its own link, with its name on the invitation, only its events and a limit on places.</p>
+   <ul class="list">${d.guests.map(g => { const r = by[g.code], m = `${g.name}, here is your invitation to ${d.title}: ${link(g.code)}`; return `<li data-g="${g.code}"><b>${esc(g.name)}</b> <span class="tag ${r ? 'g' : ''}">${r ? 'Replied' : 'No reply yet'}</span><br><span class="hint">Up to ${g.seats}${g.table ? `, table ${esc(g.table)}` : ''}${g.events.length ? `, ${g.events.map(k => esc(evName(k))).join(', ')}` : ''}</span>${r ? `<br>${said(r)}` : ''}<div class="row">${d.status === 'live' ? `<button class="btn sm" data-a="gcopy">Copy link</button><a class="btn line sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">WhatsApp</a>` : ''}<button class="btn line sm" data-a="gedit">Change</button><button class="btn line sm" data-a="gdel">Remove</button></div></li>` }).join('')}</ul>
+   <form id="gf" novalidate><h3 id="gt" style="margin-top:26px">Add a household</h3><div class="two"><label class="f">Name on the invitation<input name="name" maxlength="80" placeholder="the Rao family"></label><label class="f">Places<input name="seats" type="number" min="1" max="30" value="2" inputmode="numeric"></label><label class="f">Table <small>(optional)</small><input name="table" maxlength="20"></label></div>${boxes('ev', [])}<p class="err" role="alert"></p><div class="row" style="margin-top:14px"><button class="btn">Add</button><button class="btn line" type="button" data-a="gcancel" hidden>Cancel</button></div></form>
+   <details style="margin-top:18px"><summary>Paste a whole list</summary><p class="hint">One household on each line. Add a comma and a number for the places, for example: the Rao family, 5</p><form id="gp"><label class="f">Households<textarea name="t" rows="6"></textarea></label><p class="err" role="alert"></p><button class="btn" style="margin-top:12px">Add them all</button></form></details>
+   ${d.status === 'new' || d.status === 'paid' || d.status === 'ready' ? '<p class="hint" style="margin-top:14px">Guests’ links appear here when your invitation is live.</p>' : ''}</section>
+  <section><h2>The open link</h2><p>Anyone who has the link without a household code sees this.</p><form id="of"><label class="c"><input type="checkbox" name="on" ${d.open.on ? 'checked' : ''}><span>Let people open it and reply with their own name</span></label><label class="f">Most guests in one reply<input name="seats" type="number" min="1" max="30" value="${d.open.seats}" style="max-width:140px"></label>${boxes('oev', d.open.events || [])}<button class="btn line sm" style="margin-top:14px">Save</button></form></section>` : ''}
+  <section><h2>Ask us to change something</h2><form id="af"><label class="f">Your message<textarea name="text" rows="3" maxlength="1000"></textarea></label><button class="btn line sm" style="margin-top:12px">Send</button></form></section>`;
+}
+let editing = '';
+main.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, g = b.closest('[data-g]')?.dataset.g, was = b.textContent;
+  try {
+    if (a === 'pay') { b.disabled = true; b.textContent = 'Opening the payment page…'; const r = await call('pay'); if (r.url) location.href = r.url; else { d = await call('mine'); draw(); if (r.waiting) toast('Your bank is still confirming the payment.') } }
+    else if (a === 'approve') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, every word is right'; return } b.disabled = true; await call('approve'); d = await call('mine'); draw(); scrollTo(0, 0) }
+    else if (a === 'copy') copy(link(), 'Link copied'); else if (a === 'gcopy') copy(link(g), 'Link copied'); else if (a === 'csv') sheet(); else if (a === 'edit') { b.disabled = true; await edit() }
+    else if (a === 'gdel' || a === 'rdel') { if (!b.dataset.sure) { b.dataset.sure = 1; b.classList.add('bad'); b.textContent = 'Remove, with their reply?'; return } b.disabled = true; const y = scrollY; d = await call(a === 'gdel' ? 'guest_del' : 'reply_del', a === 'gdel' ? { guest: g } : { id: b.dataset.id }); redraw(y) }
+    else if (a === 'gedit') { editing = g; const x = d.guests.find(x => x.code === g), f = $('gf'); $('gt').textContent = 'Change this household'; f.elements.name.value = x.name; f.elements.seats.value = x.seats; f.elements.table.value = x.table; f.querySelectorAll('[name=ev]').forEach(i => i.checked = !x.events.length || x.events.includes(i.value)); f.querySelector('.btn').textContent = 'Save'; f.querySelector('[data-a]').hidden = false; f.scrollIntoView({ block: 'center' }); f.elements.name.focus({ preventScroll: true }) }
+    else if (a === 'gcancel') { editing = ''; redraw(scrollY) }
+  } catch (x) { b.disabled = false; b.textContent = was; if ($('perr') && a === 'pay') $('perr').textContent = x.message; else toast(x.message) } });
+const redraw = y => { editing = ''; draw(); scrollTo({ top: y, behavior: 'instant' }) };
+main.addEventListener('submit', async e => { e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), err = f.querySelector('.err'), b = f.querySelector('.btn'), y = scrollY; if (err) err.textContent = ''; b.disabled = true;
+  try {
+    if (f.id === 'gf') { if (f.querySelector('[name=ev]') && !v.ev) throw new Error('Please choose at least one event.'); const one = { name: v.name, seats: v.seats, table: v.table, events: picked(f, 'ev') }; d = editing ? await call('guest_set', { guest: editing, ...one }) : await call('guests_add', { guests: [one] }); redraw(y); toast('Saved') }
+    else if (f.id === 'gp') { const guests = v.t.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = /^(.*?)[,\t]\s*(\d+)\s*$/.exec(l); return m ? { name: m[1], seats: +m[2] } : { name: l, seats: 2 } }); d = await call('guests_add', { guests }); redraw(y); toast(`${guests.length} added`) }
+    else if (f.id === 'of') { if (f.querySelector('[name=oev]') && !v.oev) throw new Error('Please choose at least one event.'); d = await call('open_link', { on: !!v.on, seats: v.seats, events: picked(f, 'oev') }); redraw(y); toast('Saved') }
+    else if (f.id === 'af') { d = await call('ask', { text: v.text }); redraw(y); toast('Sent. We will write back by email.') }
+  } catch (x) { b.disabled = false; err ? err.textContent = x.message : toast(x.message) } });
+async function start() {
+  if (!token) return fail('Please use the private link in the email we sent when you ordered.');
+  try { d = await call('mine') } catch (x) { return fail(x.message) }
+  keepLink(d.code, token); if (at[1] === 'save' && sessionStorage.getItem('invitation-edit') === token && chosen()?.design) { try { await save() } catch (x) { d = await call('mine').catch(() => d); draw(); toast(x.message) } return }
+  sessionStorage.removeItem('invitation-edit'); draw();
+  if (q.get('paid')) { const again = async () => { if (d.status !== 'new' || ++tries > 8) { history.replaceState(null, '', location.pathname + '#' + token); if (tries) draw(); return } setTimeout(async () => { try { d = await call('mine') } catch {} again() }, 2500) }; again() }
+}
+start();
+</script>
+</body>
+</html>
