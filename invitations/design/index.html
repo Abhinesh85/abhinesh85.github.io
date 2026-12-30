@@ -16,7 +16,7 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="../fonts/design.css">
-<link rel="stylesheet" href="app.css?0a8e1bed">
+<link rel="stylesheet" href="app.css?d5780c4c">
 <style>
 /* Added by the store: only finished designs are offered, plus a way back and a way to write to us. */
 [data-tab=doors],[data-kindof=hindu-film]{display:none!important}
@@ -27,10 +27,10 @@
 @media(max-width:859px){#order{position:absolute;bottom:100%;right:10px;margin:0 0 10px;min-height:44px;padding:0 20px;background:#f3d48a;color:#1a1204;box-shadow:0 4px 14px #0008}}
 </style>
 <script>
-/* design/index.html#quinceanera opens on that celebration; whatever the visitor changed before is kept */
-if(!window.INVITE){const k=location.hash.slice(1),K='invitation-design-2';
+/* design/index.html#quinceanera opens on that celebration, and #birthday/rooftop on that party; whatever the visitor changed before is kept */
+if(!window.INVITE){const [k,party]=location.hash.slice(1).split('/'),K='invitation-design-2';
 if(['nikkah','hindu-grand','hindu','christian','hmong','filipino','mexican','debut','quinceanera','birthday','kids','baby-shower','housewarming'].includes(k)){
- try{const v=JSON.parse(localStorage.getItem(K)||'{}');v.v||=5;v.kind=k;localStorage.setItem(K,JSON.stringify(v))}catch{}
+ try{const v=JSON.parse(localStorage.getItem(K)||'{}');v.v||=5;v.kind=k;if(k==='birthday'&&['balloons','rooftop','velvet','villa','gala','glasshouse'].includes(party)){v.ST||={};if(v.v===5){delete v.ST.birthday;v.v=6}(v.ST.birthday||={}).look=party}localStorage.setItem(K,JSON.stringify(v))}catch{}
  history.replaceState(null,'',location.pathname+location.search)}}
 </script>
 </head>
@@ -42,6 +42,7 @@ if(['nikkah','hindu-grand','hindu','christian','hmong','filipino','mexican','deb
 </div>
 <section id="yard">
   <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="press" aria-hidden="true" hidden></canvas>
   <video id="film" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" hidden></video>
   <div id="flare" aria-hidden="true"></div><div id="vig" aria-hidden="true"></div>
   <div id="cast" aria-hidden="true"><i class="friend"></i><i class="hero"></i></div>
@@ -76,6 +77,8 @@ if(['nikkah','hindu-grand','hindu','christian','hmong','filipino','mexican','deb
     <img src="art/seal.png" alt="" width="104" height="104">
   </div>
 </section>
+
+<section id="tracks" class="mid" hidden><div><h2 class="foil" id="storyname"></h2><ol id="songs"></ol></div></section>
 
 <section id="vote" class="mid" hidden></section>
 <section id="date" class="mid">
@@ -126,7 +129,7 @@ if(['nikkah','hindu-grand','hindu','christian','hmong','filipino','mexican','deb
 </main>
 <div id="plain" role="dialog" aria-modal="true" hidden></div>
 <div id="toast" role="status"></div>
-<script src="app.js?0a8e1bed"></script>
+<script src="app.js?d5780c4c"></script>
 <script>
 {const desk=document.getElementById('desk');
 if(desk&&!window.INVITE){desk.insertAdjacentHTML('afterbegin','<a class="home" href="../index.html">All designs</a>');

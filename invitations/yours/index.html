@@ -26,7 +26,7 @@ async function save() { // back from the design page with changes
   if (!d.allowPhotos) for (const k in pics) if (k !== 'share') delete pics[k];
   const r = await call('save_design', { design: o.design, photos: listed(pics) }), bad = await send(pics, r.uploads, m => $('sv').textContent = m); sessionStorage.removeItem('invitation-edit'); location.hash = token; d = await call('mine'); draw(); toast(bad.length ? `Saved, but ${bad.length} photo${bad.length > 1 ? 's' : ''} did not arrive. Please add ${bad.length > 1 ? 'them' : 'it'} again.` : 'Saved') }
 async function edit() { // hands the saved design to the design page
-  const v = (() => { try { return JSON.parse(localStorage.getItem('invitation-design-2')) || {} } catch { return {} } })(); v.v = 5; v.kind = d.kind; (v.ST ||= {})[d.kind] = d.design.S; localStorage.setItem('invitation-design-2', JSON.stringify(v));
+  const v = (() => { try { return JSON.parse(localStorage.getItem('invitation-design-2')) || {} } catch { return {} } })(); v.ST ||= {}; if ((v.v || 0) < 6) delete v.ST.birthday; v.v = 6; v.kind = d.kind; v.ST[d.kind] = d.design.S; localStorage.setItem('invitation-design-2', JSON.stringify(v));
   const p = x => x && { src: x.url, path: x.path, x: x.x, y: x.y }, P = { our: p(d.photos.our) || null, reel: Object.keys(d.photos).filter(k => /^r\d$/.test(k)).sort().map(k => p(d.photos[k])), events: Object.fromEntries(Object.keys(d.photos).filter(k => k.startsWith('e-')).map(k => [k.slice(2), p(d.photos[k])])) };
   await shelf(s => s.put(P, 'all')); sessionStorage.setItem('invitation-edit', token); location.href = '../design/index.html' }
 const STEP = { cancelled: 0, new: 0, paid: 1, ready: 2, live: 3, off: 3 };
