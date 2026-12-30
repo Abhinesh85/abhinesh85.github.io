@@ -8,6 +8,6 @@
     "directory": ".",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/*.html", "/*.mp4", "/*.mp3", "/i/*", "/invitations/api", "/invitations/status", "/invitations/", "/sitemap.xml"]
+    "run_worker_first": ["/*.html", "/*.mp4", "/*.mp3", "/*.m4a", "/i/*", "/invitations/api", "/invitations/status", "/invitations/", "/sitemap.xml"]
   }
 }
