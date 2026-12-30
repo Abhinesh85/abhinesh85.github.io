@@ -24,6 +24,8 @@ export async function send(pics, uploads, tell) {
   for (const [slot, url] of all) { tell?.(`Sending photo ${++n} of ${all.length}…`); let ok = false; for (let i = 0; i < 3 && !ok; i++) { try { const r = await fetch(url, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: await blob(pics[slot].src) }); ok = r.ok || r.status === 409 } catch {} if (!ok) await new Promise(r => setTimeout(r, 900 * (i + 1))) } if (!ok) bad.push(slot) }
   return bad;
 }
+/* The sign-in of the store admin, kept in this browser by the admin and orders pages. The database checks it every time. */
+export const ownerPass = () => { try { return { authorization: 'Bearer ' + JSON.parse(localStorage.getItem('sb-mrnnrmyvjkyjcjnfomna-auth-token')).access_token } } catch { return {} } };
 const KEYS = 'invitation-links'; // the private links of orders made in this browser, so coming back from the payment page works
 export const links = () => { try { return JSON.parse(localStorage.getItem(KEYS)) || {} } catch { return {} } };
 export const keepLink = (code, token) => { const l = links(); l[code] = token; try { localStorage.setItem(KEYS, JSON.stringify(l)) } catch {} };

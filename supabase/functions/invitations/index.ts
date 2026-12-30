@@ -151,8 +151,9 @@ async function markPaid(row: Row, by: string) {
   const done = must(await db.from("invitations").update({ status: "paid", paid_at: new Date().toISOString(), paid_by: by }).eq("id", row.id).eq("status", "new").select("id")) as Row[];
   if (!done.length) return;
   row.status = "paid"; row.paid_by = by;
-  await telegram(`💌 <b>Invitation ${esc(row.code)} is paid</b>, ${usd(row.price_cents)}\n${esc(row.title)}, ${esc(row.event_date)}\nCheck the wording, then press "Ready for the couple": ${SHOP}/invitations/orders/`);
-  await email(row.customer_email, `Your invitation order ${row.code}`, "Thank you, we have your payment", `<p>We received ${usd(row.price_cents)} for <b>${esc(row.title)}</b>. We now read every word, then write to you when it is ready for you to approve. Nothing goes to guests before that.</p><p>Your private page is in the first email we sent you. You can add your guest list there while you wait.</p>`);
+  const test = by === "test";
+  await telegram(`💌 <b>${test ? `Test order ${esc(row.code)}</b>, no money taken` : `Invitation ${esc(row.code)} is paid</b>, ${usd(row.price_cents)}`}\n${esc(row.title)}, ${esc(row.event_date)}\nCheck the wording, then press "Ready for the couple": ${SHOP}/invitations/orders/`);
+  await email(row.customer_email, `Your invitation order ${row.code}`, "Thank you, we have your payment", `${test ? "<p><b>This is a test order. No money was taken.</b></p>" : ""}<p>We received ${usd(row.price_cents)} for <b>${esc(row.title)}</b>. We now read every word, then write to you when it is ready for you to approve. Nothing goes to guests before that.</p><p>Your private page is in the first email we sent you. You can add your guest list there while you wait.</p>`);
 }
 /* Stripe is asked again whenever the couple or the owner looks, so a closed tab never loses a payment */
 async function refresh(row: Row) {
@@ -168,7 +169,15 @@ async function isOwner(req: Request) {
   if ((data?.user?.email ?? "").toLowerCase() !== OWNER) return false;
   try { return JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal === "aal2"; } catch { return false; }
 }
+/* The owner may do everything a customer can, in the customer's place: the request then names the order instead of carrying the private link.
+   Only handle() adds a request here, after isOwner() said yes, so nothing in the request itself can claim it. */
+const asOwner = new WeakSet<Row>();
 async function couple(b: Row) {
+  if (asOwner.has(b)) {
+    const row = must(await db.from("invitations").select("*").eq("id", text(b.order, 40)).maybeSingle()) as Row | null;
+    if (!row) throw new Stop("That order is gone.", 404);
+    return row;
+  }
   const t = text(b.token, 60);
   if (!/^[a-z0-9]{32}$/.test(t)) throw new Stop("This link is not complete. Please open the one in our email.", 404);
   const row = must(await db.from("invitations").select("*").eq("token_hash", await sha(t)).maybeSingle()) as Row | null;
@@ -226,8 +235,9 @@ const DO: Record<string, (b: Row, req: Request) => Promise<unknown>> = {
   async create(b, req) {
     if (text(b.website, 100)) return { ok: true };   // a field people never see; only robots fill it in
     const me = await visitor(req);
-    await limit("new:" + me, 6, "1 hour"); await limit("new", 200, "1 day");
-    const shop = await DO.settings(b, req) as Row, owner = !shop.open && await isOwner(req);
+    const shop = await DO.settings(b, req) as Row, test = b.test === "free" || b.test === "card", owner = (test || !shop.open) && await isOwner(req);
+    if (test && !owner) throw new Stop("Please sign in to the store admin again, then place the test order.", 403);
+    if (!owner) { await limit("new:" + me, 6, "1 hour"); await limit("new", 200, "1 day"); }
     if (!shop.open && !owner) throw new Stop("Orders are not open yet. Please email us your date and we will write back.", 409, "closed");
     const pack = must(await db.from("invite_packages").select("*").eq("id", text(b.package, 30)).maybeSingle()) as Row | null;
     if (!pack || !pack.visible || (!pack.price_cents && !owner)) throw new Stop("Please choose a package.");
@@ -243,8 +253,9 @@ const DO: Record<string, (b: Row, req: Request) => Promise<unknown>> = {
     const { photos, uploads } = await readPhotos(id, b.photos, {}, pack.photos);
     must(await db.from("invitations").insert({ id, code, slug: `${base}-${rand(5)}`, token_hash: await sha(token), preview_key: rand(12), kind: d.kind, design: d.design, photos, title: d.title, event_date: d.date,
       package_id: pack.id, package_name: pack.name, price_cents: pack.price_cents ?? 0, allow_photos: pack.photos, allow_replies: pack.replies, customer_name: name, customer_email: mail, customer_phone: text(b.phone, 40), notes: text(b.notes, 3000) }));
-    await telegram(`💌 <b>New invitation order ${esc(code)}</b>, not paid yet\n${esc(d.title)}, ${esc(d.date)}\n${esc(pack.name)}, ${pack.price_cents ? usd(pack.price_cents) : "no price set"}\n${esc(name)} · ${esc(mail)}\n${SHOP}/invitations/orders/`);
-    const sent = await email(mail, `Your invitation ${code}: your private page`, "We saved your invitation", `<p>This is your private page for <b>${esc(d.title)}</b>. Use it to pay, see your invitation, add your guest list and read replies. Keep the link to yourselves: whoever has it can change your invitation.</p>${button(yours(token), "Open our page")}`);
+    if (b.test !== "free") await telegram(`💌 <b>New invitation order ${esc(code)}</b>, not paid yet\n${esc(d.title)}, ${esc(d.date)}\n${esc(pack.name)}, ${pack.price_cents ? usd(pack.price_cents) : "no price set"}\n${esc(name)} · ${esc(mail)}\n${SHOP}/invitations/orders/`);
+    const sent = await email(mail, `Your invitation ${code}: your private page`, "We saved your invitation", `<p>This is your private page for <b>${esc(d.title)}</b>. Use it to pay, see your invitation, add your guest list and read replies. Keep the link to yourselves: whoever has it can change your invitation.</p>${button(yours(token), "Open your page")}`);
+    if (b.test === "free") await markPaid(must(await db.from("invitations").select("*").eq("id", id).maybeSingle()) as Row, "test");
     return { code, token, uploads, emailed: sent };
   },
 
@@ -259,19 +270,22 @@ const DO: Record<string, (b: Row, req: Request) => Promise<unknown>> = {
     const row = await couple(b); await limit("save:" + row.id, 60, "1 hour");
     const d = readDesign(b.design as Row);
     const film = must(await db.from("invite_packages").select("film").eq("id", row.package_id).maybeSingle()) as Row | null;
-    if (FILM.includes(d.kind) && !FILM.includes(row.kind) && !film?.film) throw new Stop("The film invitation is not part of your package. Please email us to change it.");
+    if (FILM.includes(d.kind) && !FILM.includes(row.kind) && !film?.film && !asOwner.has(b)) throw new Stop("The film invitation is not part of your package. Please email us to change it.");
     const { photos, uploads } = await readPhotos(row.id, b.photos, row.photos, row.allow_photos);
     must(await db.from("invitations").update({ kind: d.kind, design: d.design, photos, title: d.title, event_date: d.date, updated_at: new Date().toISOString() }).eq("id", row.id));
     await sweep(row.photos, photos);
-    if (row.status !== "new") await telegram(`✏️ Invitation ${esc(row.code)} was changed by the couple${row.status === "live" ? " and is already live" : ""}. ${esc(d.title)}\n${SHOP}/invitations/orders/`);
+    if (row.status !== "new") await telegram(`✏️ Invitation ${esc(row.code)} was changed by ${asOwner.has(b) ? "you, for the customer" : "the couple"}${row.status === "live" ? " and is already live" : ""}. ${esc(d.title)}\n${SHOP}/invitations/orders/`);
     return { uploads };
   },
   async approve(b) {
     const row = await couple(b);
     if (row.status === "live") return { ok: true };
     if (row.status !== "ready") throw new Stop(row.status === "new" ? "Please pay first." : "We are still reading every word. We will email you when it is ready to approve.", 409);
-    must(await db.from("invitations").update({ status: "live", updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "ready"));
-    await telegram(`✅ <b>Invitation ${esc(row.code)} is live</b>: the couple approved it.\n${SHOP}/i/${esc(row.slug)}`);
+    const first = must(await db.from("invitations").update({ status: "live", updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "ready").select("id")) as Row[];
+    if (!first.length) return { ok: true }; // pressed twice: the alert and the email go out once
+    await telegram(`✅ <b>Invitation ${esc(row.code)} is live</b>: ${asOwner.has(b) ? "you approved it for the customer" : "the couple approved it"}.\n${SHOP}/i/${esc(row.slug)}`);
+    const all = !!row.open_link?.on; // one address for everybody, or only a link for each household
+    await email(row.customer_email, `Your invitation ${row.code} is live`, "Your invitation is live", `<p><b>${esc(row.title)}</b> is switched on, and guests can open it from now.</p>${all ? button(`${SHOP}/i/${row.slug}`, "Open the invitation") : ""}<p>${row.allow_replies ? `${all ? "You can send that address to everybody, or give each household its own link." : "Each household has its own link."} The links and the replies are on your private page, which is in our first email.` : "Send that address to your guests."}</p>`);
     return { ok: true };
   },
   async guests_add(b) {
@@ -377,16 +391,32 @@ const DO: Record<string, (b: Row, req: Request) => Promise<unknown>> = {
     for (const r of replies) n[r.invitation_id] = (n[r.invitation_id] ?? 0) + 1;
     return { orders: rows.map(({ token_hash: _t, ...r }) => ({ ...r, replies: n[r.id] ?? 0 })) };
   },
+  /* for a test order: every package on show, also those without a price */
+  async owner_packages() {
+    const rows = must(await db.from("invite_packages").select("*").eq("visible", true).order("sort")) as Row[];
+    return { packages: rows.map((x) => ({ id: x.id, name: x.name, price: x.price_cents ?? 0, includes: x.includes.split("\n").filter(Boolean), photos: x.photos, replies: x.replies, film: x.film })) };
+  },
   async owner_set(b) {
     const row = must(await db.from("invitations").select("*").eq("id", text(b.id, 40)).maybeSingle()) as Row | null;
     if (!row) throw new Stop("That order is gone.", 404);
     const put: Row = {};
     if (typeof b.owner_notes === "string") put.owner_notes = text(b.owner_notes, 4000);
     if (b.price_cents !== undefined) { if (row.status !== "new") throw new Stop("It is already paid, so the price can't change."); put.price_cents = whole(b.price_cents, 100, 500000, row.price_cents); }
+    if (b.customer) {   // a mistyped email address means the customer never got their link
+      const name = text(b.customer.name, 100), mail = text(b.customer.email, 200).toLowerCase();
+      if (!name) throw new Stop("Please add a name.");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) throw new Stop("Please check the email address.");
+      Object.assign(put, { customer_name: name, customer_email: mail, customer_phone: text(b.customer.phone, 40) });
+    }
+    if (b.package !== undefined) {   // what they get changes at once; the price stays what they agreed to
+      const p = must(await db.from("invite_packages").select("*").eq("id", text(b.package, 30)).maybeSingle()) as Row | null;
+      if (!p) throw new Stop("That package is gone.", 404);
+      Object.assign(put, { package_id: p.id, package_name: p.name, allow_photos: p.photos, allow_replies: p.replies });
+    }
     if (b.new_link === true) {   // the couple lost their email, or someone else has the link
       const token = rand(32); put.token_hash = await sha(token);
       must(await db.from("invitations").update(put).eq("id", row.id));
-      const sent = await email(row.customer_email, `Your invitation ${row.code}: new private link`, "Here is your new private link", `<p>Your old link no longer works.</p>${button(yours(token), "Open our page")}`);
+      const sent = await email(row.customer_email, `Your invitation ${row.code}: new private link`, "Here is your new private link", `<p>Your old link no longer works.</p>${button(yours(token), "Open your page")}`);
       return { link: yours(token), emailed: sent };
     }
     const to = text(b.status, 12);
@@ -419,6 +449,11 @@ export async function handle(req: Request) {
     let b: Row; try { b = JSON.parse(raw); } catch { throw new Stop("Bad request"); }
     const a = String(b?.action ?? "");
     if (!Object.hasOwn(DO, a)) throw new Stop("Unknown action");
+    if (b.order !== undefined) {
+      if (!/^[0-9a-f-]{36}$/.test(String(b.order))) throw new Stop("Bad request");
+      if (!(await isOwner(req))) throw new Stop("Please sign in to the store admin first.", 403);
+      asOwner.add(b);
+    }
     if (a.startsWith("owner_") && !(await isOwner(req))) throw new Stop("Please sign in to the store admin first.", 403);
     return json(await DO[a](b, req));
   } catch (e) {

@@ -98,7 +98,8 @@ nav.links a:hover { color: var(--cream); }
 nav.links a { white-space: nowrap; }
 .top .btn, .brand small { white-space: nowrap; }
 @media (min-width: 1041px) and (max-width: 1100px) { nav.links { gap: 10px; } nav.links a { font-size: 13px; } }
-@media (max-width: 1100px) { nav.links { gap: 20px; } }
+@media (max-width: 1180px) { nav.links { gap: 20px; } }
+@media (max-width: 1400px) { nav.links:has([data-invites]:not([hidden])) :is([href="#reviews"], [href="#about"]) { display: none; } } /* room for Invitations; both stay in the page and the menu */
 
 /* hero */
 .hero { position: relative; overflow: hidden; padding: clamp(36px, 7vw, 90px) 0 clamp(40px, 6vw, 80px); }
@@ -683,7 +684,7 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
 @media (max-width: 700px) {
   main#top { display: flex; flex-direction: column; }
   main#top > .hero { order: 1; padding-bottom: 14px; } main#top > .trust { order: 1; } main#top > .deadline { order: 1; width: calc(100% - 32px); } main#top > .marquee { display: none; }
-  main#top > #shop { order: 2; padding-top: 6px !important; } main#top > #collections { order: 3; } main#top > #gallery { order: 4; } main#top > #ownpic { order: 5; }
+  main#top > #shop { order: 2; padding-top: 6px !important; } main#top > #collections { order: 3; } main#top > #gallery { order: 4; } main#top > #ownpic, main#top > #invites { order: 5; }
   main#top > #how { order: 6; } main#top > #reviews { order: 7; } main#top > #custom { order: 8; } main#top > #faq { order: 9; } main#top > #about { order: 10; }
   .hero .teaser { display: none; }
   .hero .lede { margin-bottom: 0; } .hero-cta { margin-top: 18px; } .hero .proof { margin-top: 16px; }
@@ -813,6 +814,7 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
       <a href="#how">How it's made</a>
       <a href="#make">Design yours</a>
       <a href="keepsakes/">Keychains &amp; charms</a>
+      <a href="invitations/" data-invites hidden>Invitations</a>
       <a href="#custom">Custom orders</a>
       <a href="#reviews">Reviews</a>
       <a href="#about">About</a>
@@ -831,6 +833,7 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
     <a href="#shop">Shop</a>
     <a class="gold" href="#make">🎨 Design yours</a>
     <a href="keepsakes/">✨ Keychains &amp; charms</a>
+    <a href="invitations/" data-invites hidden>💌 Animated invitations</a>
     <a href="design.html" id="studioNav2" hidden>🔤 Name tiles</a>
     <a href="forge.html" id="forgeNav" hidden>✨ Create</a>
     <a href="#custom">Custom &amp; bulk orders</a>
@@ -908,6 +911,19 @@ html.still .rv { opacity: 1 !important; transform: none !important; }
       </div>
     </div>
   </section>
+
+  <!-- Shown only while invitation orders are open (Invitations page in the store admin) -->
+  <section class="band" id="invites" data-invites hidden aria-labelledby="invTitle" style="padding-block:10px">
+    <div class="wrap">
+      <div class="ownbox">
+        <div aria-hidden="true" style="display:flex;gap:8px"><img src="invitations/img/first.webp" alt="" width="68" height="112" loading="lazy" style="width:68px;height:112px;object-fit:cover;border-radius:34px 34px 8px 8px"><img src="invitations/img/christian-room.webp" alt="" width="68" height="112" loading="lazy" style="width:68px;height:112px;object-fit:cover;border-radius:34px 34px 8px 8px"><img src="invitations/img/birthday-room.webp" alt="" width="68" height="112" loading="lazy" style="width:68px;height:112px;object-fit:cover;border-radius:34px 34px 8px 8px"></div>
+        <div class="owntxt"><h2 id="invTitle">Invitations that open like a film</h2>
+          <p>For weddings, birthdays and every party in between. Guests open yours on their phone, see your names appear, and reply right there. Try one with your own names.</p></div>
+        <a class="btn btn-gold" href="invitations/">See the invitations</a>
+      </div>
+    </div>
+  </section>
+  <script>fetch('/invitations/status').then(r=>r.ok?r.json():0).then(d=>{if(d&&d.open)document.querySelectorAll('[data-invites]').forEach(e=>{e.hidden=false})}).catch(()=>{})</script>
 
   <section class="band" id="gallery" aria-labelledby="galTitle">
     <div class="wrap">
