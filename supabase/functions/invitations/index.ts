@@ -244,7 +244,7 @@ const DO: Record<string, (b: Row, req: Request) => Promise<unknown>> = {
     must(await db.from("invitations").insert({ id, code, slug: `${base}-${rand(5)}`, token_hash: await sha(token), preview_key: rand(12), kind: d.kind, design: d.design, photos, title: d.title, event_date: d.date,
       package_id: pack.id, package_name: pack.name, price_cents: pack.price_cents ?? 0, allow_photos: pack.photos, allow_replies: pack.replies, customer_name: name, customer_email: mail, customer_phone: text(b.phone, 40), notes: text(b.notes, 3000) }));
     await telegram(`💌 <b>New invitation order ${esc(code)}</b>, not paid yet\n${esc(d.title)}, ${esc(d.date)}\n${esc(pack.name)}, ${pack.price_cents ? usd(pack.price_cents) : "no price set"}\n${esc(name)} · ${esc(mail)}\n${SHOP}/invitations/orders/`);
-    const sent = await email(mail, `Your invitation ${code}: your private page`, "We saved your invitation", `<p>This is your private page for <b>${esc(d.title)}</b>. Use it to pay, see your invitation, add your guest list and read replies. Keep the link to yourselves: whoever has it can change your invitation.</p>${button(yours(token), "Open our page")}`);
+    const sent = await email(mail, `Your invitation ${code}: your private page`, "We saved your invitation", `<p>This is your private page for <b>${esc(d.title)}</b>. Use it to pay, see your invitation, add your guest list and read replies. Keep the link to yourselves: whoever has it can change your invitation.</p>${button(yours(token), "Open your page")}`);
     return { code, token, uploads, emailed: sent };
   },
 
@@ -270,8 +270,11 @@ const DO: Record<string, (b: Row, req: Request) => Promise<unknown>> = {
     const row = await couple(b);
     if (row.status === "live") return { ok: true };
     if (row.status !== "ready") throw new Stop(row.status === "new" ? "Please pay first." : "We are still reading every word. We will email you when it is ready to approve.", 409);
-    must(await db.from("invitations").update({ status: "live", updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "ready"));
+    const first = must(await db.from("invitations").update({ status: "live", updated_at: new Date().toISOString() }).eq("id", row.id).eq("status", "ready").select("id")) as Row[];
+    if (!first.length) return { ok: true }; // pressed twice: the alert and the email go out once
     await telegram(`✅ <b>Invitation ${esc(row.code)} is live</b>: the couple approved it.\n${SHOP}/i/${esc(row.slug)}`);
+    const all = !!row.open_link?.on; // one address for everybody, or only a link for each household
+    await email(row.customer_email, `Your invitation ${row.code} is live`, "Your invitation is live", `<p><b>${esc(row.title)}</b> is switched on, and guests can open it from now.</p>${all ? button(`${SHOP}/i/${row.slug}`, "Open the invitation") : ""}<p>${row.allow_replies ? `${all ? "You can send that address to everybody, or give each household its own link." : "Each household has its own link."} The links and the replies are on your private page, which is in our first email.` : "Send that address to your guests."}</p>`);
     return { ok: true };
   },
   async guests_add(b) {
@@ -386,7 +389,7 @@ const DO: Record<string, (b: Row, req: Request) => Promise<unknown>> = {
     if (b.new_link === true) {   // the couple lost their email, or someone else has the link
       const token = rand(32); put.token_hash = await sha(token);
       must(await db.from("invitations").update(put).eq("id", row.id));
-      const sent = await email(row.customer_email, `Your invitation ${row.code}: new private link`, "Here is your new private link", `<p>Your old link no longer works.</p>${button(yours(token), "Open our page")}`);
+      const sent = await email(row.customer_email, `Your invitation ${row.code}: new private link`, "Here is your new private link", `<p>Your old link no longer works.</p>${button(yours(token), "Open your page")}`);
       return { link: yours(token), emailed: sent };
     }
     const to = text(b.status, 12);

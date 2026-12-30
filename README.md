@@ -13,7 +13,7 @@ Customers design name tiles, ornaments, plaques, tumbler wraps and tags, save th
 - `invitations/order/` (order and pay), `invitations/yours/` (the couple's private page: approve, guest list, replies) and `invitations/orders/` (for the owner: pricing table, open/closed switch, orders; also in `admin.html` → **Invitations**). They share `desk.css` and `desk.js`.
 - A couple's page is `/i/<names>`, made by `cloudflare/invitations.js` from the designer page plus the couple's words from the database.
 - `supabase/invitations-setup.sql`: run once (tables `invite_*` and `invitations`, bucket `invite-photos`). `supabase/functions/invitations`: deploy with `--no-verify-jwt`; it shares the checkout's Stripe, Telegram and Resend secrets.
-- Before going on sale: fill in prices, switch orders on, then remove `noindex` from `invitations/index.html` and link it from the shop.
+- To go on sale: fill in prices and switch orders on, on the owner page. Within about five minutes the shop shows its links to the invitations page, Google may list it, and `sitemap.xml` includes it. Switching orders off hides all three again.
 - This repository is public. Never commit a couple's names, addresses, guest lists or photos.
 
 ## Hosting
